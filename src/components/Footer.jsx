@@ -11,7 +11,7 @@ export default function Footer() {
             <blockquote className="font-display text-[30px] md:text-[34px] font-extrabold leading-tight text-white" style={{ letterSpacing: "-1px" }}>
               <p>“The only way is <span className="autonomous-gradient">forward</span>”</p>
             </blockquote>
-            <p className="mt-5 text-white/65 text-[16px] max-w-xs">AI products and engineering, built with Sachmeet Singh Bhatia.</p>
+            <p className="mt-5 text-white/65 text-[16px] max-w-xs">AI products and engineering from Kartar AI Labs.</p>
             <a href="#contact" className="inline-flex mt-6 px-7 py-3 bg-saffron hover:bg-saffron-light text-white font-display font-semibold rounded-pill">Book a Call</a>
           </div>
           <nav aria-label="Footer products">
@@ -32,7 +32,7 @@ export default function Footer() {
           </div>
         </div>
         <a href="#hero" aria-label="Kartar AI — back to top" className="footer-wordmark block border-t border-white/10 pt-10 pb-8 font-display font-extrabold leading-none text-white whitespace-nowrap" style={{fontSize:'clamp(60px, 18vw, 250px)',letterSpacing:'-0.06em'}}>kartar<span className="autonomous-gradient">AI</span></a>
-        <p className="border-t border-white/10 pt-7 text-[13px] text-white/60">© {new Date().getFullYear()} Kartar AI Labs. Built by Sachmeet Singh Bhatia.</p>
+        <p className="border-t border-white/10 pt-7 text-[13px] text-white/60">© {new Date().getFullYear()} Kartar AI Labs.</p>
       </div>
     </footer>
   );

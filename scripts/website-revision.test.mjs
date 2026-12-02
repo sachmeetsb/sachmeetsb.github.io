@@ -117,8 +117,9 @@ test('Verticals (services) sit below Consulting, and the navbar follows the page
 test('hero leads with one headline, and the footer opens with the quote instead of the small logo',()=>{
   const hero=read('src/components/Hero.jsx');
   assert.doesNotMatch(hero,/just in time|Stay up front/);
-  assert.equal((hero.match(/<h1\b/g)||[]).length,1);assert.match(hero,/Leapfrog to the Frontier/);
+  assert.equal((hero.match(/<h1\b/g)||[]).length,1);assert.match(hero,/Leapfrog to the Frontier with <span[^>]*>Kartar AI Labs<\/span>/);
   const footer=read('src/components/Footer.jsx');
   assert.doesNotMatch(footer,/<Logo\b/);
+  assert.doesNotMatch(footer,/Sachmeet/);
   assert.match(footer,/<blockquote[\s\S]*The only way is[\s\S]*forward/);
 });

@@ -40,7 +40,7 @@ export default function Hero() {
           transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.1 }}
         >
           <h1 className="font-display font-extrabold text-white text-[48px] md:text-[64px] leading-tight tracking-[-2px] max-w-[780px] lg:max-w-[min(780px,50vw)]">
-            Leapfrog to the Frontier with <span className="autonomous-gradient">Kartar AI</span>
+            Leapfrog to the Frontier with <span className="autonomous-gradient">Kartar AI Labs</span>
           </h1>
         </motion.div>
 
