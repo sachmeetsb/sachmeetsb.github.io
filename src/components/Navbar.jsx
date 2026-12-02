@@ -129,7 +129,7 @@ export default function Navbar({ naina }) {
           </button>
 
           {/* Desktop nav */}
-          <div className="hidden md:flex items-center gap-2">
+          <div className="hidden lg:flex items-center gap-2">
             {navLinks.map((link) => (
               <button
                 key={link.to}
@@ -147,14 +147,14 @@ export default function Navbar({ naina }) {
           </div>
 
           <div className="flex items-center gap-3">
-          <div className="hidden md:block"><NainaButton {...naina} /></div>
-          <div className="md:hidden"><NainaButton {...naina} compact /></div>
+          <div className="hidden lg:block"><NainaButton {...naina} /></div>
+          <div className="lg:hidden"><NainaButton {...naina} compact /></div>
           {/* CTA ; hidden while the Hero (its own CTA) is on screen */}
           <a
           href="#contact"
             aria-hidden={heroVisible}
             tabIndex={heroVisible ? -1 : undefined}
-            className={`hidden md:inline-flex px-7 py-3 bg-saffron hover:bg-saffron-light text-white font-display text-[15px] font-semibold rounded-pill transition-all duration-300 ${
+            className={`hidden lg:inline-flex px-7 py-3 bg-saffron hover:bg-saffron-light text-white font-display text-[15px] font-semibold rounded-pill transition-all duration-300 ${
               heroVisible
                 ? "opacity-0 pointer-events-none"
                 : "opacity-100"
@@ -168,7 +168,7 @@ export default function Navbar({ naina }) {
             id="mobile-menu-toggle"
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden min-w-11 min-h-11 flex items-center justify-center text-2xl text-white"
+            className="lg:hidden min-w-11 min-h-11 flex items-center justify-center text-2xl text-white"
             aria-label="Toggle menu"
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation"
@@ -181,7 +181,7 @@ export default function Navbar({ naina }) {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div id="mobile-navigation" onKeyDown={e=>{if(e.key==='Escape'){setMobileOpen(false);document.getElementById('mobile-menu-toggle')?.focus();}}} className="md:hidden bg-void/95 backdrop-blur-md border-t border-white/10 px-6 py-4">
+        <div id="mobile-navigation" onKeyDown={e=>{if(e.key==='Escape'){setMobileOpen(false);document.getElementById('mobile-menu-toggle')?.focus();}}} className="lg:hidden bg-void/95 backdrop-blur-md border-t border-white/10 px-6 py-4">
           <div className="flex flex-col gap-1">
             {navLinks.map((link) => (
               <button

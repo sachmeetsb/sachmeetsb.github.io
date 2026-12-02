@@ -123,3 +123,9 @@ test('hero leads with one headline, and the footer opens with the quote instead 
   assert.doesNotMatch(footer,/Sachmeet/);
   assert.match(footer,/<blockquote[\s\S]*The only way is[\s\S]*forward/);
 });
+
+test('hero trust bar names outcome agents and adds research to what we build',()=>{
+  const hero=read('src/components/Hero.jsx');
+  assert.match(hero,/value: "Outcome agents for all business sizes"/);
+  assert.match(hero,/label: "What we build", value: "Research \+ Services \+ Products"/);
+});

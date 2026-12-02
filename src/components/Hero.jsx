@@ -67,14 +67,15 @@ export default function Hero() {
         </p>
         {/* Trust bar */}
         <motion.div
-          className="flex gap-10 flex-wrap"
+          className="grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-5 max-w-[640px] lg:max-w-[min(640px,calc(50vw-64px))]"
           initial={reduced ? false : { opacity: 0 }}
           animate={reduced ? {} : { opacity: 1 }}
           transition={{ duration: 0.8, ease: EASE_OUT, delay: 1.35 }}
         >
           {[
             { label: "Timeline", value: "Pilot to production in weeks" },
-            { label: "What we build", value: "Services + Products" },
+            { label: "What we deliver", value: "Outcome agents for all business sizes" },
+            { label: "What we build", value: "Research + Services + Products" },
             // { label: "Approach", value: "Indian-first, not localised" },
           ].map((item) => (
             <div key={item.label}>
