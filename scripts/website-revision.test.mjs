@@ -113,3 +113,12 @@ test('Verticals (services) sit below Consulting, and the navbar follows the page
   const links=['"portfolio"','"labs"','"process"','"services"','"team"','"contact"'].map(id=>nav.indexOf(`to: ${id}`));
   assert.ok(links.every((position,index)=>position>0&&(index===0||position>links[index-1])),`navbar order ${links}`);
 });
+
+test('hero leads with one headline, and the footer opens with the quote instead of the small logo',()=>{
+  const hero=read('src/components/Hero.jsx');
+  assert.doesNotMatch(hero,/just in time|Stay up front/);
+  assert.equal((hero.match(/<h1\b/g)||[]).length,1);assert.match(hero,/Leapfrog to the Frontier/);
+  const footer=read('src/components/Footer.jsx');
+  assert.doesNotMatch(footer,/<Logo\b/);
+  assert.match(footer,/<blockquote[\s\S]*The only way is[\s\S]*forward/);
+});

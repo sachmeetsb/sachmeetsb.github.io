@@ -1,5 +1,4 @@
 import React from "react";
-import Logo from "./Logo";
 import { products } from "../data/portfolio";
 import EmailContact from './EmailContact';
 
@@ -9,7 +8,9 @@ export default function Footer() {
       <div className="max-w-container mx-auto px-8 lg:px-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1fr_1.4fr_1fr] gap-12 mb-16">
           <div>
-            <Logo size="lg" variant="on-dark" />
+            <blockquote className="font-display text-[30px] md:text-[34px] font-extrabold leading-tight text-white" style={{ letterSpacing: "-1px" }}>
+              <p>“The only way is <span className="autonomous-gradient">forward</span>”</p>
+            </blockquote>
             <p className="mt-5 text-white/65 text-[16px] max-w-xs">AI products and engineering, built with Sachmeet Singh Bhatia.</p>
             <a href="#contact" className="inline-flex mt-6 px-7 py-3 bg-saffron hover:bg-saffron-light text-white font-display font-semibold rounded-pill">Book a Call</a>
           </div>

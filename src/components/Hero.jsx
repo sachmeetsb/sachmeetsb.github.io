@@ -1,6 +1,5 @@
 import React from "react";
 import { motion } from "framer-motion";
-import SplitText from "./motion/SplitText";
 import MagneticButton from "./motion/MagneticButton";
 import { useReducedMotion } from "../lib/useReducedMotion";
 import { EASE_OUT } from "../lib/motion";
@@ -33,35 +32,17 @@ export default function Hero() {
       <HeroMengerSponge />
 
       <div className="relative z-10 w-full max-w-container mx-auto px-8 lg:px-16 pt-28 pb-16">
-        {/* Animated tagline */}
+        {/* Main headline */}
         <motion.div
-          className="mb-5"
+          className="mb-6"
           initial={reduced ? false : { opacity: 0, y: 24 }}
           animate={reduced ? {} : { opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.1 }}
         >
-          <h2 className="font-display font-extrabold text-white text-[48px] md:text-[64px] leading-tight tracking-[-2px] max-w-[780px] lg:max-w-[min(780px,50vw)]">
+          <h1 className="font-display font-extrabold text-white text-[48px] md:text-[64px] leading-tight tracking-[-2px] max-w-[780px] lg:max-w-[min(780px,50vw)]">
             Leapfrog to the Frontier with <span className="autonomous-gradient">Kartar AI</span>
-          </h2>
+          </h1>
         </motion.div>
-
-        {/* Main headline */}
-        <h1
-          className="font-display font-extrabold text-white text-[clamp(34px,3.5vw,48px)] leading-[1.15] max-w-[540px] mb-6"
-          style={{ letterSpacing: "-1.5px" }}
-        >
-          <SplitText
-            text="You are just in time for the next era"
-            stagger={0.03}
-            delay={0.25}
-          />{" "}
-          <SplitText
-            text="Stay up front with Kartar"
-            className="autonomous-gradient"
-            stagger={0.03}
-            delay={0.7}
-          />
-        </h1>
 
         {/* Subtitle */}
         <motion.p
