@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EML experiments | Kartar Labs</title>
+  <meta name="description" content="Every elementary function can be built from one binary operation, eml(a, b) = exp(a) − Log(b), and the constant 1. We index those expression trees with Gödel numbers, search them, prove results about them in Lean, and train models that write them." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://kartar.ai/labs/eml/" />
+  <link rel="icon" type="image/png" href="/kartar-logo-mark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Kartar AI Labs" />
+  <meta property="og:title" content="EML experiments | Kartar Labs" />
+  <meta property="og:description" content="Every elementary function can be built from one binary operation, eml(a, b) = exp(a) − Log(b), and the constant 1. We index those expression trees with Gödel numbers, search them, prove results about them in Lean, and train models that write them." />
+  <meta property="og:image" content="https://kartar.ai/og-image.png" />
+  <meta property="og:url" content="https://kartar.ai/labs/eml/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EML experiments | Kartar Labs" />
+  <meta name="twitter:description" content="Every elementary function can be built from one binary operation, eml(a, b) = exp(a) − Log(b), and the constant 1. We index those expression trees with Gödel numbers, search them, prove results about them in Lean, and train models that write them." />
+  <meta name="twitter:image" content="https://kartar.ai/og-image.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ScholarlyArticle","headline":"EML: one operator for elementary mathematics","url":"https://kartar.ai/labs/eml/","abstract":"Every elementary function can be built from one binary operation, eml(a, b) = exp(a) − Log(b), and the constant 1. We index those expression trees with Gödel numbers, search them, prove results about them in Lean, and train models that write them.","about":"Mathematics · Machine learning","author":{"@type":"Organization","name":"Kartar AI Labs","url":"https://kartar.ai/"},"publisher":{"@type":"Organization","name":"Kartar AI Labs","url":"https://kartar.ai/"}}</script>
+  <style>:root{--void:#140d27;--saffron:#ff8e4f;--saffron-light:#ffa974}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--void);color:#fff;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:#FFAA70;text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:880px;margin:0 auto;padding:48px 24px 80px}
+header.site{display:flex;align-items:center;justify-content:space-between;margin-bottom:56px}
+.logo{font-weight:800;font-size:24px;letter-spacing:-.5px;color:#fff}
+.logo .sun{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;margin-left:3px;border-radius:50%;font-size:14px;background:radial-gradient(circle at 40% 38%,#FFAA70 0%,#FF7A35 40%,#FF5E0E 100%)}
+.pill{display:inline-block;padding:12px 26px;background:var(--saffron);color:#241226;border-radius:8px;font-weight:600;font-size:15px}
+.pill:hover{background:var(--saffron-light);text-decoration:none}
+.tag{display:inline-block;font-size:14px;color:#e0caef;background:#39264d;border-radius:5px;padding:5px 14px;margin-bottom:20px}
+h1{font-size:clamp(34px,6vw,54px);font-weight:800;letter-spacing:-1.5px;line-height:1.1;margin-bottom:10px}
+.tagline{font-size:20px;color:#FFAA70;margin-bottom:24px}
+.desc{font-size:18px;color:rgba(255,255,255,.7);max-width:640px;margin-bottom:36px}
+ul.feat{list-style:none;margin:0 0 44px}
+ul.feat li{position:relative;padding-left:26px;margin-bottom:12px;color:rgba(255,255,255,.75);font-size:16px}
+ul.feat li:before{content:"";position:absolute;left:0;top:9px;width:9px;height:9px;border-radius:50%;background:var(--saffron)}
+video.demo{width:100%;max-width:640px;border-radius:20px;border:1px solid rgba(255,255,255,.15);margin-bottom:40px;display:block}
+.cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:56px}
+.ghost{display:inline-block;padding:12px 26px;border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.85);border-radius:999px;font-weight:600;font-size:15px}
+.ghost:hover{border-color:rgba(255,255,255,.5);text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-bottom:56px}
+.card{display:block;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:26px;color:#fff}
+.card:hover{border-color:rgba(255,94,14,.5);text-decoration:none}
+.card .cat{font-size:14px;color:#b6b0c5}
+.card h2{font-size:21px;font-weight:700;margin:8px 0 4px}
+.card .tl{color:#FFAA70;font-size:14px;margin-bottom:10px}
+.card p{color:#b6b0c5;font-size:16px}
+footer.site{border-top:1px solid #61517a;padding-top:28px;color:#b6b0c5;font-size:14px}
+footer.site a{color:#edeaf4;display:inline-block;padding-block:12px}
+a:focus-visible,video:focus-visible{outline:3px solid #ffb684;outline-offset:5px}
+main h2{margin:28px 0 12px;line-height:1.3}
+main p{max-width:68ch;margin-bottom:20px}
+table.facts{width:100%;border-collapse:collapse;margin:0 0 28px;font-size:16px}
+table.facts th,table.facts td{text-align:left;vertical-align:top;padding:12px 14px;border-top:1px solid rgba(255,255,255,.12)}
+table.facts th{color:#FFAA70;font-weight:600;width:32%}
+table.facts td{color:rgba(255,255,255,.78)}
+figure.lab{margin:0 0 40px}
+figure.lab img{width:100%;height:auto;border-radius:16px;border:1px solid rgba(255,255,255,.15);display:block}
+figure.lab figcaption{color:#b6b0c5;font-size:14px;margin-top:10px}
+.byline{color:#b6b0c5;font-size:16px;margin-bottom:24px}
+@media(max-width:520px){header.site{gap:20px;align-items:flex-start;flex-wrap:wrap}.wrap{padding:24px 20px 48px}.grid{grid-template-columns:1fr}}</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="site">
+      <a href="/" class="logo" aria-label="Kartar AI Labs home">kartar<span class="sun">AI</span></a>
+      <a class="pill" href="/#contact">Book a Call</a>
+    </header>
+
+    <main>
+      <span class="tag">Mathematics · Machine learning · Active research</span>
+      <h1>EML: one operator for elementary mathematics</h1>
+
+      <p class="desc">Every elementary function can be built from one binary operation, eml(a, b) = exp(a) − Log(b), and the constant 1. We index those expression trees with Gödel numbers, search them, prove results about them in Lean, and train models that write them.</p>
+
+
+      <h2>The question</h2>
+      <p>Odrzywołek (2026) showed that eml(a, b) = exp(a) − Log(b), together with the constant 1, generates every elementary function. For example, eml(x, 1) is exp(x), because Log(1) = 0. We asked how far a mathematical language built on this single operator can go, and whether a model that speaks it can find new mathematics.</p>
+      <p>Each tree gets a deterministic, decodable Gödel integer ID. A registry can store it, a search can reuse it, and a verifier can rebuild the exact expression that a claim is about.</p>
+
+
+      <h2>What the experiments found</h2>
+
+      <table class="facts"><tbody><tr><th scope="row">Exhaustive sweeps</th><td>3,873 trees to depth four formed 3,540 numerical classes; reusing subtree evaluations reached 261,876 classes at depth six.</td></tr><tr><th scope="row">Minimal constructions</th><td>x + 1 needs exactly 13 operations: no tree with 12 or fewer exists, and Lean checks the 13-operation construction.</td></tr><tr><th scope="row">Laws of the operator</th><td>Through six internal nodes over {1, x, y}, 6,809 identities follow from 116 rules (66 with schemas). About 99% of rules say that exp and Log cancel modulo 2πi.</td></tr><tr><th scope="row">Constants as fixed points</th><td>Ω = W(1), ln 2, 1/2, the golden ratio and √2 are fixed points of small self-similar trees. Lean proves each fixed-point equation.</td></tr><tr><th scope="row">Riemann hypothesis as a program</th><td>A fixed-size EML program computes Lagarias's quantity L_n exactly for every n ≥ 1. Lean proves that &quot;every L_n ≥ 0&quot; is equivalent to Lagarias's criterion for RH.</td></tr><tr><th scope="row">A math dictionary as one circuit</th><td>678 of 2,230 Fungrim equalities compile to EML circuits. Sharing subtrees reduces 27,910 separate gates to 5,014.</td></tr><tr><th scope="row">Transformers in EML</th><td>A whole transformer block compiles to 1,967 eml gates and matches float64 to 3e-16.</td></tr><tr><th scope="row">Language model</th><td>A four-token decoder trained on trees of size ≤ 6 solves 92% of unseen size-7 functions within 10,000 candidates, and 74% of size-8 functions after two generate-verify-retrain rounds.</td></tr></tbody></table>
+
+      <h2>How we grade a claim</h2>
+      <p>Every result carries its evidence grade. Lean means a kernel-checked theorem with no gaps. Exhaustive means every tree up to the stated size was examined. Probe-true means the identity passed numerical probes at 50 and 100 digits. Measured means a count produced by a stated procedure and budget. A probe match is evidence, not a proof.</p>
+
+
+      <h2>What it is not</h2>
+      <p>This is a research corpus, not a finished mathematical language model. The RH program is equivalent to Lagarias's criterion, and Lagarias's own equivalence with RH is not formalised. Nothing here proves or disproves the Riemann hypothesis.</p>
+
+      <div class="cta">
+
+        <a class="ghost" href="/labs/">All Labs work</a>
+        <a class="pill" href="/#contact">Talk to Sachmeet</a>
+      </div>
+    </main>
+    <footer class="site">
+      <p>&copy; 2026 Kartar AI Labs &middot; <a href="/">Home</a> &middot; <a href="/products/">All products</a> &middot; <a href="/labs/">Labs</a> &middot; <a href="mailto:hello@kartar.ai">hello@kartar.ai</a> &middot; <a href="https://www.linkedin.com/company/kartar-ai/" rel="noopener noreferrer" target="_blank">LinkedIn</a></p>
+    </footer>
+  </div>
+</body>
+</html>

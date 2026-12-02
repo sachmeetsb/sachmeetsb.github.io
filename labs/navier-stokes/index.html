@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Navier–Stokes in Lean | Kartar Labs</title>
+  <meta name="description" content="We are writing the Navier–Stokes momentum equation in Mathlib's Euclidean Clifford algebra and checking each step of a candidate blow-up argument in Lean, recording exactly where the argument stops." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://kartar.ai/labs/navier-stokes/" />
+  <link rel="icon" type="image/png" href="/kartar-logo-mark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Kartar AI Labs" />
+  <meta property="og:title" content="Navier–Stokes in Lean | Kartar Labs" />
+  <meta property="og:description" content="We are writing the Navier–Stokes momentum equation in Mathlib's Euclidean Clifford algebra and checking each step of a candidate blow-up argument in Lean, recording exactly where the argument stops." />
+  <meta property="og:image" content="https://kartar.ai/og-image.png" />
+  <meta property="og:url" content="https://kartar.ai/labs/navier-stokes/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Navier–Stokes in Lean | Kartar Labs" />
+  <meta name="twitter:description" content="We are writing the Navier–Stokes momentum equation in Mathlib's Euclidean Clifford algebra and checking each step of a candidate blow-up argument in Lean, recording exactly where the argument stops." />
+  <meta name="twitter:image" content="https://kartar.ai/og-image.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ScholarlyArticle","headline":"Navier–Stokes in geometric algebra, checked in Lean","url":"https://kartar.ai/labs/navier-stokes/","abstract":"We are writing the Navier–Stokes momentum equation in Mathlib's Euclidean Clifford algebra and checking each step of a candidate blow-up argument in Lean, recording exactly where the argument stops.","about":"Mathematics · Formal verification","author":{"@type":"Organization","name":"Kartar AI Labs","url":"https://kartar.ai/"},"publisher":{"@type":"Organization","name":"Kartar AI Labs","url":"https://kartar.ai/"}}</script>
+  <style>:root{--void:#140d27;--saffron:#ff8e4f;--saffron-light:#ffa974}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--void);color:#fff;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:#FFAA70;text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:880px;margin:0 auto;padding:48px 24px 80px}
+header.site{display:flex;align-items:center;justify-content:space-between;margin-bottom:56px}
+.logo{font-weight:800;font-size:24px;letter-spacing:-.5px;color:#fff}
+.logo .sun{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;margin-left:3px;border-radius:50%;font-size:14px;background:radial-gradient(circle at 40% 38%,#FFAA70 0%,#FF7A35 40%,#FF5E0E 100%)}
+.pill{display:inline-block;padding:12px 26px;background:var(--saffron);color:#241226;border-radius:8px;font-weight:600;font-size:15px}
+.pill:hover{background:var(--saffron-light);text-decoration:none}
+.tag{display:inline-block;font-size:14px;color:#e0caef;background:#39264d;border-radius:5px;padding:5px 14px;margin-bottom:20px}
+h1{font-size:clamp(34px,6vw,54px);font-weight:800;letter-spacing:-1.5px;line-height:1.1;margin-bottom:10px}
+.tagline{font-size:20px;color:#FFAA70;margin-bottom:24px}
+.desc{font-size:18px;color:rgba(255,255,255,.7);max-width:640px;margin-bottom:36px}
+ul.feat{list-style:none;margin:0 0 44px}
+ul.feat li{position:relative;padding-left:26px;margin-bottom:12px;color:rgba(255,255,255,.75);font-size:16px}
+ul.feat li:before{content:"";position:absolute;left:0;top:9px;width:9px;height:9px;border-radius:50%;background:var(--saffron)}
+video.demo{width:100%;max-width:640px;border-radius:20px;border:1px solid rgba(255,255,255,.15);margin-bottom:40px;display:block}
+.cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:56px}
+.ghost{display:inline-block;padding:12px 26px;border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.85);border-radius:999px;font-weight:600;font-size:15px}
+.ghost:hover{border-color:rgba(255,255,255,.5);text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-bottom:56px}
+.card{display:block;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:26px;color:#fff}
+.card:hover{border-color:rgba(255,94,14,.5);text-decoration:none}
+.card .cat{font-size:14px;color:#b6b0c5}
+.card h2{font-size:21px;font-weight:700;margin:8px 0 4px}
+.card .tl{color:#FFAA70;font-size:14px;margin-bottom:10px}
+.card p{color:#b6b0c5;font-size:16px}
+footer.site{border-top:1px solid #61517a;padding-top:28px;color:#b6b0c5;font-size:14px}
+footer.site a{color:#edeaf4;display:inline-block;padding-block:12px}
+a:focus-visible,video:focus-visible{outline:3px solid #ffb684;outline-offset:5px}
+main h2{margin:28px 0 12px;line-height:1.3}
+main p{max-width:68ch;margin-bottom:20px}
+table.facts{width:100%;border-collapse:collapse;margin:0 0 28px;font-size:16px}
+table.facts th,table.facts td{text-align:left;vertical-align:top;padding:12px 14px;border-top:1px solid rgba(255,255,255,.12)}
+table.facts th{color:#FFAA70;font-weight:600;width:32%}
+table.facts td{color:rgba(255,255,255,.78)}
+figure.lab{margin:0 0 40px}
+figure.lab img{width:100%;height:auto;border-radius:16px;border:1px solid rgba(255,255,255,.15);display:block}
+figure.lab figcaption{color:#b6b0c5;font-size:14px;margin-top:10px}
+.byline{color:#b6b0c5;font-size:16px;margin-bottom:24px}
+@media(max-width:520px){header.site{gap:20px;align-items:flex-start;flex-wrap:wrap}.wrap{padding:24px 20px 48px}.grid{grid-template-columns:1fr}}</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="site">
+      <a href="/" class="logo" aria-label="Kartar AI Labs home">kartar<span class="sun">AI</span></a>
+      <a class="pill" href="/#contact">Book a Call</a>
+    </header>
+
+    <main>
+      <span class="tag">Mathematics · Formal verification · Formalisation in progress</span>
+      <h1>Navier–Stokes in geometric algebra, checked in Lean</h1>
+
+      <p class="desc">We are writing the Navier–Stokes momentum equation in Mathlib's Euclidean Clifford algebra and checking each step of a candidate blow-up argument in Lean, recording exactly where the argument stops.</p>
+
+
+      <h2>What is formalised</h2>
+      <p>The project formalises the first-order operator identities the argument relies on, proves that the geometric-algebra and classical momentum equations are equivalent, and gives an explicit spatially affine blow-up example. A localised wave built from a bivector potential has exact incompressibility, compact support and a quantitative cutoff-error bound.</p>
+
+
+      <h2>What we have ruled out</h2>
+      <p>A concrete shrinking-cutoff candidate fails: its residual has a strictly positive curl component that pressure cannot cancel. Each later step (coupled stress, wave realisation, background coupling) is written up with the gap it leaves.</p>
+
+
+      <h2>What it is not</h2>
+      <p>This does not prove finite-time singularity formation for finite-energy Navier–Stokes data. The affine example has infinite energy, and time evolution of the localised waves is still open.</p>
+
+      <div class="cta">
+
+        <a class="ghost" href="/labs/">All Labs work</a>
+        <a class="pill" href="/#contact">Talk to Sachmeet</a>
+      </div>
+    </main>
+    <footer class="site">
+      <p>&copy; 2026 Kartar AI Labs &middot; <a href="/">Home</a> &middot; <a href="/products/">All products</a> &middot; <a href="/labs/">Labs</a> &middot; <a href="mailto:hello@kartar.ai">hello@kartar.ai</a> &middot; <a href="https://www.linkedin.com/company/kartar-ai/" rel="noopener noreferrer" target="_blank">LinkedIn</a></p>
+    </footer>
+  </div>
+</body>
+</html>

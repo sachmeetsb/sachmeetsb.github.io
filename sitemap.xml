@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://kartar.ai/</loc><priority>1.0</priority></url>
   <url><loc>https://kartar.ai/products/</loc><priority>0.8</priority></url>
+  <url><loc>https://kartar.ai/labs/</loc><priority>0.7</priority></url>
   <url><loc>https://kartar.ai/privacy/</loc><priority>0.3</priority></url>
   <url><loc>https://kartar.ai/products/khoj-learning/</loc><priority>0.7</priority></url>
   <url><loc>https://kartar.ai/products/satya-social/</loc><priority>0.7</priority></url>
@@ -16,4 +17,9 @@
   <url><loc>https://kartar.ai/products/tabletennis/</loc><priority>0.7</priority></url>
   <url><loc>https://kartar.ai/products/newstime/</loc><priority>0.7</priority></url>
   <url><loc>https://kartar.ai/products/customsiq/</loc><priority>0.7</priority></url>
+  <url><loc>https://kartar.ai/labs/eml/</loc><priority>0.6</priority></url>
+  <url><loc>https://kartar.ai/labs/chip-design/</loc><priority>0.6</priority></url>
+  <url><loc>https://kartar.ai/labs/modx/</loc><priority>0.6</priority></url>
+  <url><loc>https://kartar.ai/labs/discrete-log/</loc><priority>0.6</priority></url>
+  <url><loc>https://kartar.ai/labs/navier-stokes/</loc><priority>0.6</priority></url>
 </urlset>

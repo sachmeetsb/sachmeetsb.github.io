@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chip design | Kartar Labs</title>
+  <meta name="description" content="Two GF180 chip layouts: an EML compute-in-memory unit that runs eml programs in place, and a digit classifier whose 13,184 neural-network weights are fixed logic gates rather than memory." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://kartar.ai/labs/chip-design/" />
+  <link rel="icon" type="image/png" href="/kartar-logo-mark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Kartar AI Labs" />
+  <meta property="og:title" content="Chip design | Kartar Labs" />
+  <meta property="og:description" content="Two GF180 chip layouts: an EML compute-in-memory unit that runs eml programs in place, and a digit classifier whose 13,184 neural-network weights are fixed logic gates rather than memory." />
+  <meta property="og:image" content="https://kartar.ai/og-image.png" />
+  <meta property="og:url" content="https://kartar.ai/labs/chip-design/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Chip design | Kartar Labs" />
+  <meta name="twitter:description" content="Two GF180 chip layouts: an EML compute-in-memory unit that runs eml programs in place, and a digit classifier whose 13,184 neural-network weights are fixed logic gates rather than memory." />
+  <meta name="twitter:image" content="https://kartar.ai/og-image.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ScholarlyArticle","headline":"Chip design experiments","url":"https://kartar.ai/labs/chip-design/","abstract":"Two GF180 chip layouts: an EML compute-in-memory unit that runs eml programs in place, and a digit classifier whose 13,184 neural-network weights are fixed logic gates rather than memory.","about":"Hardware · Silicon","author":{"@type":"Organization","name":"Kartar AI Labs","url":"https://kartar.ai/"},"publisher":{"@type":"Organization","name":"Kartar AI Labs","url":"https://kartar.ai/"}}</script>
+  <style>:root{--void:#140d27;--saffron:#ff8e4f;--saffron-light:#ffa974}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--void);color:#fff;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:#FFAA70;text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:880px;margin:0 auto;padding:48px 24px 80px}
+header.site{display:flex;align-items:center;justify-content:space-between;margin-bottom:56px}
+.logo{font-weight:800;font-size:24px;letter-spacing:-.5px;color:#fff}
+.logo .sun{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;margin-left:3px;border-radius:50%;font-size:14px;background:radial-gradient(circle at 40% 38%,#FFAA70 0%,#FF7A35 40%,#FF5E0E 100%)}
+.pill{display:inline-block;padding:12px 26px;background:var(--saffron);color:#241226;border-radius:8px;font-weight:600;font-size:15px}
+.pill:hover{background:var(--saffron-light);text-decoration:none}
+.tag{display:inline-block;font-size:14px;color:#e0caef;background:#39264d;border-radius:5px;padding:5px 14px;margin-bottom:20px}
+h1{font-size:clamp(34px,6vw,54px);font-weight:800;letter-spacing:-1.5px;line-height:1.1;margin-bottom:10px}
+.tagline{font-size:20px;color:#FFAA70;margin-bottom:24px}
+.desc{font-size:18px;color:rgba(255,255,255,.7);max-width:640px;margin-bottom:36px}
+ul.feat{list-style:none;margin:0 0 44px}
+ul.feat li{position:relative;padding-left:26px;margin-bottom:12px;color:rgba(255,255,255,.75);font-size:16px}
+ul.feat li:before{content:"";position:absolute;left:0;top:9px;width:9px;height:9px;border-radius:50%;background:var(--saffron)}
+video.demo{width:100%;max-width:640px;border-radius:20px;border:1px solid rgba(255,255,255,.15);margin-bottom:40px;display:block}
+.cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:56px}
+.ghost{display:inline-block;padding:12px 26px;border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.85);border-radius:999px;font-weight:600;font-size:15px}
+.ghost:hover{border-color:rgba(255,255,255,.5);text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-bottom:56px}
+.card{display:block;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:26px;color:#fff}
+.card:hover{border-color:rgba(255,94,14,.5);text-decoration:none}
+.card .cat{font-size:14px;color:#b6b0c5}
+.card h2{font-size:21px;font-weight:700;margin:8px 0 4px}
+.card .tl{color:#FFAA70;font-size:14px;margin-bottom:10px}
+.card p{color:#b6b0c5;font-size:16px}
+footer.site{border-top:1px solid #61517a;padding-top:28px;color:#b6b0c5;font-size:14px}
+footer.site a{color:#edeaf4;display:inline-block;padding-block:12px}
+a:focus-visible,video:focus-visible{outline:3px solid #ffb684;outline-offset:5px}
+main h2{margin:28px 0 12px;line-height:1.3}
+main p{max-width:68ch;margin-bottom:20px}
+table.facts{width:100%;border-collapse:collapse;margin:0 0 28px;font-size:16px}
+table.facts th,table.facts td{text-align:left;vertical-align:top;padding:12px 14px;border-top:1px solid rgba(255,255,255,.12)}
+table.facts th{color:#FFAA70;font-weight:600;width:32%}
+table.facts td{color:rgba(255,255,255,.78)}
+figure.lab{margin:0 0 40px}
+figure.lab img{width:100%;height:auto;border-radius:16px;border:1px solid rgba(255,255,255,.15);display:block}
+figure.lab figcaption{color:#b6b0c5;font-size:14px;margin-top:10px}
+.byline{color:#b6b0c5;font-size:16px;margin-bottom:24px}
+@media(max-width:520px){header.site{gap:20px;align-items:flex-start;flex-wrap:wrap}.wrap{padding:24px 20px 48px}.grid{grid-template-columns:1fr}}</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="site">
+      <a href="/" class="logo" aria-label="Kartar AI Labs home">kartar<span class="sun">AI</span></a>
+      <a class="pill" href="/#contact">Book a Call</a>
+    </header>
+
+    <main>
+      <span class="tag">Hardware · Silicon · Layouts signed off locally</span>
+      <h1>Chip design experiments</h1>
+
+      <p class="desc">Two GF180 chip layouts: an EML compute-in-memory unit that runs eml programs in place, and a digit classifier whose 13,184 neural-network weights are fixed logic gates rather than memory.</p>
+      <figure class="lab"><img src="/labs/hardwired-mnist-layout.webp" alt="Routed GF180 layout of the hardwired MNIST classifier, showing dense standard-cell placement across a 3 by 4 Tiny Tapeout tile." loading="lazy" /><figcaption>Routed layout of the hardwired MNIST classifier (tt_um_kartar_hardwired_mnist).</figcaption></figure>
+
+      <h2>EML compute-in-memory unit</h2>
+      <p>A 16-word bfloat16 memory whose one operation runs in place: mem[d] ← eml(mem[a], mem[b]). Word 0 is fixed at 1.0, so the chip evaluates any elementary function as a short list of (d, a, b) steps. exp and ln are lookup tables built into the logic. There is no multiplier and no iterative algorithm.</p>
+      <table class="facts"><tbody><tr><th scope="row">Process</th><td>GF180, Tiny Tapeout 2×2 tile, 711.20 × 325.36 µm die</td></tr><tr><th scope="row">Clock</th><td>20 MHz; setup and hold passed at all nine corners (worst setup slack 3.50 ns)</td></tr><tr><th scope="row">Signoff</th><td>Zero DRC, LVS, antenna, slew, capacitance and fanout violations; all 12 local Tiny Tapeout prechecks passed</td></tr><tr><th scope="row">Accuracy</th><td>exp and ln alone are within 1 ulp of correctly rounded bfloat16 for every input, and exact for over 99%</td></tr></tbody></table>
+
+      <h2>Hardwired MNIST classifier</h2>
+      <p>A ternary-weight, binary-activation digit classifier shaped for hardwiring. Inputs are a 14 × 14 binarised image (196 bits) and every weight is −1, 0 or +1, so a neuron reduces to counting its +1 and −1 inputs and comparing. The 64 hidden neurons and 10 outputs become fixed logic: 13,184 weights with no weight memory at all. The exported integer model is the golden reference the silicon must match.</p>
+      <table class="facts"><tbody><tr><th scope="row">Process</th><td>GF180, Tiny Tapeout 3×4 tiles, 1075.76 × 736.96 µm die</td></tr><tr><th scope="row">Clock</th><td>15 MHz; setup and hold passed at all nine corners (worst setup slack 9.19 ns)</td></tr><tr><th scope="row">Size</th><td>8,897 standard cells after synthesis</td></tr><tr><th scope="row">Signoff</th><td>Zero DRC, LVS, antenna, slew, capacitance and fanout violations; powered netlist passed the pin-level regression</td></tr></tbody></table>
+
+      <h2>Next: EML-SIMT</h2>
+      <p>Measuring the EML experiment's real circuits showed that they need complex principal Log, mostly run as chains, and need about 24-bit significands; bfloat16 drifts by up to 10% on a transformer block. The next design is a GPU-style processor whose only arithmetic is a complex eml unit, with threads grouped into warps. The first lane is in RTL, bit-exact with its model, and is targeted at an FPGA prototype before silicon.</p>
+
+
+      <h2>What it is not</h2>
+      <p>Both layouts passed local signoff and prechecks. Neither has been fabricated or measured on silicon yet.</p>
+
+      <div class="cta">
+
+        <a class="ghost" href="/labs/">All Labs work</a>
+        <a class="pill" href="/#contact">Talk to Sachmeet</a>
+      </div>
+    </main>
+    <footer class="site">
+      <p>&copy; 2026 Kartar AI Labs &middot; <a href="/">Home</a> &middot; <a href="/products/">All products</a> &middot; <a href="/labs/">Labs</a> &middot; <a href="mailto:hello@kartar.ai">hello@kartar.ai</a> &middot; <a href="https://www.linkedin.com/company/kartar-ai/" rel="noopener noreferrer" target="_blank">LinkedIn</a></p>
+    </footer>
+  </div>
+</body>
+</html>
