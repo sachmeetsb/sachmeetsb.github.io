@@ -233,3 +233,25 @@ test('a full horizontal or vertical pointer sweep maps to exactly 360 degrees', 
   assert.equal(pointerRotation(1,.5).pitch, REST_ROTATION.pitch);
   assert.equal(pointerRotation(.5,1).yaw, REST_ROTATION.yaw);
 });
+
+test('on desktop the whole sponge sits in the free column right of the hero copy', async () => {
+  const {spongeLayout} = await import('../src/lib/mengerSponge.js');
+  for (const [width, height] of [[1024, 768], [1280, 720], [1440, 900], [1920, 1080], [2560, 1440]]) {
+    const {centerX, centerY, diameter} = spongeLayout(width, height);
+    const radius = diameter / 2;
+    assert.ok(diameter > 0);
+    assert.ok(centerX - radius >= width * 0.58 - 0.001, `clear of the copy at ${width}`);
+    assert.ok(centerX + radius <= width, `inside the right edge at ${width}`);
+    assert.ok(centerY - radius >= 80, `below the navbar at ${width}x${height}`);
+    assert.ok(centerY + radius <= height, `above the bottom at ${width}x${height}`);
+  }
+});
+
+test('on small screens the whole sponge stays on screen against the right edge', async () => {
+  const {spongeLayout} = await import('../src/lib/mengerSponge.js');
+  for (const [width, height] of [[390, 844], [768, 1024]]) {
+    const {centerX, diameter} = spongeLayout(width, height);
+    assert.ok(centerX - diameter / 2 >= 0 && centerX + diameter / 2 <= width);
+    assert.ok(centerX > width / 2);
+  }
+});

@@ -3,6 +3,7 @@ import { motion, AnimatePresence, useAnimationControls } from "framer-motion";
 import { useReducedMotion } from "../lib/useReducedMotion";
 import { useLenis } from "../lib/SmoothScroll";
 import { EASE_IN_OUT } from "../lib/motion";
+import { introPlaysOnThisLoad, rememberIntroSeen } from "../lib/introPlayback";
 
 // Lazy-loaded so three.js stays out of the critical bundle; the void
 // backdrop shows instantly and the shader fades in when ready.
@@ -13,13 +14,15 @@ const ShaderAnimation = lazy(() =>
 /**
  * Branded intro loader: a counter races 0 → 100, then the wordmark flies up to
  * the navbar logo's resting place while the backdrop fades, handing off
- * seamlessly to the real logo. Skipped entirely under reduced-motion.
+ * seamlessly to the real logo. Skipped under reduced-motion and when the
+ * visitor has already seen it (see introPlayback).
  */
 export default function Preloader() {
   const reduced = useReducedMotion();
+  const skipped = reduced || !introPlaysOnThisLoad();
   const lenis = useLenis();
   const [count, setCount] = useState(0);
-  const [done, setDone] = useState(reduced);
+  const [done, setDone] = useState(skipped);
   const [morphing, setMorphing] = useState(false);
 
   const logoRef = useRef(null);
@@ -27,16 +30,17 @@ export default function Preloader() {
 
   // Entrance reveal for the wordmark.
   useEffect(() => {
-    if (reduced) return;
+    if (skipped) return;
     logoControls.start({ opacity: 1, y: 0, transition: { duration: 0.5 } });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reduced]);
+  }, [skipped]);
 
   useEffect(() => {
-    if (reduced) {
+    if (skipped) {
       setDone(true);
       return;
     }
+    rememberIntroSeen(window.sessionStorage);
     // Lock scroll while loading.
     const previousOverflow = document.body.style.overflow;
     lenis?.stop();
@@ -61,7 +65,7 @@ export default function Preloader() {
       lenis?.start();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reduced, lenis]);
+  }, [skipped, lenis]);
 
   // Fly the intro wordmark onto the navbar logo, then hand off to the real one.
   const runMorph = () => {
@@ -97,7 +101,7 @@ export default function Preloader() {
     }
   }, [done, lenis]);
 
-  if (reduced) return null;
+  if (skipped) return null;
 
   return (
     <AnimatePresence>

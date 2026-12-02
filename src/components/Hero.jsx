@@ -6,12 +6,7 @@ import { useReducedMotion } from "../lib/useReducedMotion";
 import { EASE_OUT } from "../lib/motion";
 import HeroMengerSponge from './HeroMengerSponge';
 
-export default function Hero({
-  callActive = false,
-  connecting = false,
-  speaking = false,
-  onOrbClick,
-}) {
+export default function Hero() {
   const reduced = useReducedMotion();
   return (
     <section
@@ -37,18 +32,6 @@ export default function Hero({
 
       <HeroMengerSponge />
 
-      <div className="hero-founder absolute right-[7%] top-1/2 -translate-y-1/2 hidden lg:block w-[330px] xl:w-[390px] z-20">
-        <a href="#team" className="block">
-          <img src="/sachmeet.jpg" alt="Sachmeet Singh Bhatia, founder of Kartar AI Labs" width="640" height="640" fetchPriority="high" className="w-full aspect-square object-cover object-top rounded-[45px] border border-white/20 shadow-glow-indigo" />
-          <span className="block mt-5 font-display text-[22px] font-bold text-white">I’m Sachmeet.</span>
-          <span className="block text-white/70 text-[16px]">Founder & AI Engineer. Meet the person building.</span>
-        </a>
-        <button type="button" onClick={onOrbClick} aria-label={callActive ? "End voice call" : "Talk to Naina, the AI assistant"} className="flex items-center gap-4 mt-6 text-white/80 text-left">
-          <span aria-hidden="true" className="block w-12 h-12 rounded-full shrink-0 animate-pulse-slow" style={{background:"radial-gradient(circle at 40% 38%, #FFAA70, #FF5E0E)",boxShadow:"0 0 36px rgba(255,94,14,0.4)"}} />
-          <span>{callActive ? (connecting ? "Connecting…" : speaking ? "Speaking… Tap to end" : "Listening… Tap to end") : "Talk to Naina, my AI receptionist"}</span>
-        </button>
-      </div>
-
       <div className="relative z-10 w-full max-w-container mx-auto px-8 lg:px-16 pt-28 pb-16">
         {/* Animated tagline */}
         <motion.div
@@ -57,8 +40,8 @@ export default function Hero({
           animate={reduced ? {} : { opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.1 }}
         >
-          <h2 className="font-display font-extrabold text-white text-[48px] md:text-[64px] leading-tight tracking-[-2px]">
-            AI Is. <span className="autonomous-gradient">Now</span>
+          <h2 className="font-display font-extrabold text-white text-[48px] md:text-[64px] leading-tight tracking-[-2px] max-w-[780px] lg:max-w-[min(780px,50vw)]">
+            Leapfrog to the Frontier with <span className="autonomous-gradient">Kartar AI</span>
           </h2>
         </motion.div>
 
@@ -110,10 +93,6 @@ export default function Hero({
         <p className="font-display font-bold text-[20px] sm:text-[26px] text-white/90 mb-10 max-w-[520px] leading-relaxed">
           Ideate <span aria-hidden="true">→</span> Engineering <span aria-hidden="true">→</span> <span className="autonomous-gradient">Product</span>
         </p>
-        <a href="#team" className="lg:hidden flex items-center gap-5 mb-10">
-          <img src="/sachmeet.jpg" alt="Sachmeet Singh Bhatia" width="112" height="112" className="w-28 h-28 rounded-3xl object-cover object-top border border-white/20" />
-          <span><strong className="block font-display text-[22px] text-white">I’m Sachmeet.</strong><span className="text-white/70">Founder & AI Engineer</span></span>
-        </a>
         {/* Trust bar */}
         <motion.div
           className="flex gap-10 flex-wrap"

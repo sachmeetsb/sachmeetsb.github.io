@@ -2,16 +2,19 @@ import React, { useState, useEffect } from "react";
 import { HiMenuAlt3, HiX } from "react-icons/hi";
 import { useLenis } from "../lib/SmoothScroll";
 import { useReducedMotion } from "../lib/useReducedMotion";
+import { introPlaysOnThisLoad } from "../lib/introPlayback";
+import NainaButton from "./NainaButton";
 
 const navLinks = [
-  { to: "services", label: "Services" },
-  { to: "portfolio", label: "Portfolio" },
-  { to: "process", label: "Process" },
+  { to: "portfolio", label: "Products" },
+  { to: "labs", label: "Labs" },
+  { to: "process", label: "Consulting" },
+  { to: "services", label: "Verticals" },
   { to: "team", label: "About" },
   { to: "contact", label: "Contact" },
 ];
 
-export default function Navbar() {
+export default function Navbar({ naina }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [active, setActive] = useState("");
@@ -21,17 +24,18 @@ export default function Navbar() {
 
   // The Preloader flies its own wordmark onto this spot, so keep our copy
   // hidden until the handoff fires ; otherwise both are visible at once
-  // once the loader backdrop fades. Reduced-motion skips the loader entirely.
-  const [logoVisible, setLogoVisible] = useState(reduced);
+  // once the loader backdrop fades. When the loader is skipped, show it at once.
+  const introSkipped = reduced || !introPlaysOnThisLoad();
+  const [logoVisible, setLogoVisible] = useState(introSkipped);
   useEffect(() => {
-    if (reduced) {
+    if (introSkipped) {
       setLogoVisible(true);
       return;
     }
     const onDone = () => setLogoVisible(true);
     window.addEventListener("preloader:done", onDone);
     return () => window.removeEventListener("preloader:done", onDone);
-  }, [reduced]);
+  }, [introSkipped]);
 
   // Scrolled state ; prefer Lenis' scroll event, fall back to window scroll.
   useEffect(() => {
@@ -142,6 +146,9 @@ export default function Navbar() {
             ))}
           </div>
 
+          <div className="flex items-center gap-3">
+          <div className="hidden md:block"><NainaButton {...naina} /></div>
+          <div className="md:hidden"><NainaButton {...naina} compact /></div>
           {/* CTA ; hidden while the Hero (its own CTA) is on screen */}
           <a
           href="#contact"
@@ -168,6 +175,7 @@ export default function Navbar() {
           >
             {mobileOpen ? <HiX /> : <HiMenuAlt3 />}
           </button>
+          </div>
         </div>
       </div>
 

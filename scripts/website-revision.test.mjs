@@ -1,15 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
-import {bookingHandoff,intakeFields} from '../src/lib/calendly.js';
+import {CAL_USERNAME,CAL_EVENT_SLUG,bookCall,buildBookingRequest,fetchAvailableDays,groupSlotsByDay,validateBookingDetails,SlotUnavailableError} from '../src/lib/booking.js';
 import {products} from '../src/data/portfolio.js';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 
-test('booking navigation does not depend on popup or new-tab support',()=>{
+test('booking form asks only for name, work email and a time, and books on this page',()=>{
   const form=read('src/components/ContactForm.jsx');
-  assert.match(form,/<a href=\{handoff.url\} className=/);
-  assert.doesNotMatch(form,/target="_blank"/);
-  assert.match(form,/Continues to Calendly in this tab/);
+  assert.match(form,/htmlFor="booking-name"/);assert.match(form,/>Work email</);
+  assert.equal((form.match(/<input /g)||[]).length,2);
+  assert.doesNotMatch(form,/<textarea|<select|calendly|target="_blank"/i);
+  assert.match(form,/Your call is booked\./);
 });
 
 test('public catalogue includes Khoj and TT Coach and excludes withdrawn projects',()=>{
@@ -47,20 +48,44 @@ test('Vimarsha Open app uses the verified public web reader and preserves its re
   assert.equal(products.find(p=>p.slug==='satya-social').frontendUrl,'https://pds.kartar.ai/');
 });
 
-test('Calendly receives complete current values in its verified preparation field',()=>{
-  const values=Object.fromEntries(intakeFields.map(f=>[f.name,`Answer for ${f.name}`]));
-  values.from_name='Test & Review';values.from_email='website-test@example.com';values.budget='₹5–15 lakh';
-  const first=bookingHandoff(values);const url=new URL(first.url);
-  assert.equal(url.origin,'https://calendly.com');assert.equal(url.pathname,'/sachmeet-kartar/30min');
-  assert.equal(url.searchParams.get('name'),values.from_name);assert.equal(url.searchParams.get('email'),values.from_email);
-  for(const field of intakeFields.filter(f=>!f.name.startsWith('from_')||f.name==='from_phone')) assert.ok(url.searchParams.get('a1').includes(values[field.name]));
-  const changed=bookingHandoff({...values,from_email:'changed@example.com'});
-  assert.equal(new URL(changed.url).searchParams.get('email'),'changed@example.com');
+const jsonResponse=(status,body)=>({ok:status<300,status,json:async()=>body});
+
+test('available slots are grouped by day in order, accepting both documented slot shapes',()=>{
+  assert.deepEqual(groupSlotsByDay({'2026-12-05':['2026-12-05T10:00:00+05:30'],'2026-12-04':[{start:'2026-12-04T15:00:00+05:30'}],'2026-12-06':[]}),
+    [{date:'2026-12-04',slots:['2026-12-04T15:00:00+05:30']},{date:'2026-12-05',slots:['2026-12-05T10:00:00+05:30']}]);
 });
-test('missing required brief and excessive handoff are rejected, not truncated',()=>{
-  assert.throws(()=>bookingHandoff({}),/Complete/);
-  assert.throws(()=>bookingHandoff({from_name:'Test',from_email:'t@example.com',discussion:'Other',outcome:'₹'.repeat(4000)}),/shorten/);
+
+test('slots request names the public event type, the window and the visitor time zone',async()=>{
+  let requested;
+  const days=await fetchAvailableDays({timeZone:'Asia/Kolkata',now:new Date('2026-12-02T06:00:00Z'),fetchImpl:async(url,init)=>{requested={url:new URL(url),init};return jsonResponse(200,{status:'success',data:{'2026-12-04':[{start:'2026-12-04T15:00:00+05:30'}]}});}});
+  assert.equal(requested.url.searchParams.get('username'),CAL_USERNAME);
+  assert.equal(requested.url.searchParams.get('eventTypeSlug'),CAL_EVENT_SLUG);
+  assert.equal(requested.url.searchParams.get('start'),'2026-12-02');
+  assert.equal(requested.url.searchParams.get('timeZone'),'Asia/Kolkata');
+  assert.equal(requested.init.headers['cal-api-version'],'2024-09-04');
+  assert.equal(days.length,1);
+  await assert.rejects(fetchAvailableDays({fetchImpl:async()=>jsonResponse(404,{status:'error',error:{message:'Event Type not found'}})}),/Event Type not found/);
 });
+
+test('booking sends trimmed attendee details in UTC with the product as metadata, and never an API key',async()=>{
+  const request=buildBookingRequest({name:' Test & Review ',email:' t@example.com ',start:'2026-12-04T15:00:00+05:30',timeZone:'Asia/Kolkata',project:'DataMind'});
+  assert.deepEqual(request,{start:'2026-12-04T09:30:00.000Z',username:CAL_USERNAME,eventTypeSlug:CAL_EVENT_SLUG,attendee:{name:'Test & Review',email:'t@example.com',timeZone:'Asia/Kolkata'},metadata:{project:'DataMind'}});
+  let headers;
+  await bookCall({name:'A',email:'a@b.co',start:'2026-12-04T09:30:00Z',timeZone:'UTC'},{fetchImpl:async(_url,init)=>{headers=init.headers;return jsonResponse(201,{status:'success',data:{uid:'x'}});}});
+  assert.equal(headers.Authorization,undefined);
+  assert.doesNotMatch(read('src/lib/booking.js'),/cal_live_|cal_test_|Bearer/);
+});
+
+test('a taken slot is reported distinctly so the picker can refresh',async()=>{
+  await assert.rejects(bookCall({name:'A',email:'a@b.co',start:'2026-12-04T09:30:00Z',timeZone:'UTC'},{fetchImpl:async()=>jsonResponse(400,{status:'error',error:{message:'User either already has booking at this time or is not available'}})}),SlotUnavailableError);
+});
+
+test('name and a valid email are required before booking',()=>{
+  assert.match(validateBookingDetails({name:'',email:'a@b.co'}),/name/);
+  assert.match(validateBookingDetails({name:'A',email:'not-an-email'}),/email/);
+  assert.equal(validateBookingDetails({name:'A',email:'a@company.com'}),'');
+});
+
 test('original app is active, without testimonials, newsletter or forced process pinning',()=>{
   assert.match(read('src/main.jsx'),/from '\.\/App.jsx'/);
   assert.doesNotMatch(read('src/App.jsx'),/Testimonials/);
@@ -73,10 +98,18 @@ test('original app is active, without testimonials, newsletter or forced process
 test('industry copy contains no fabricated quantitative proof or absolute automation promises',()=>{
   assert.doesNotMatch(read('src/components/IndustrySolutions.jsx'),/98%|87%|99.3%|zero human intervention|10x throughput|94%|240%|74%|80%/);
 });
-test('intake retains thirteen distinct controls and labels; voice changes are explicit',()=>{
-  assert.equal(intakeFields.length,13);assert.equal(new Set(intakeFields.map(f=>f.name)).size,13);
-  const form=read('src/components/ContactForm.jsx');assert.match(form,/label htmlFor=\{id\}/);
-  assert.match(form,/>Keep</);assert.match(form,/>Discard</);
-  assert.doesNotMatch(form,/Review voice answer|voice-transcript|Confirm or discard/);
-  assert.doesNotMatch(form,/spoken.includes|selectVoiceOption|emailjs/);
+
+test('project partners list only current partners, in a two-column grid',()=>{
+  const team=read('src/components/Team.jsx');
+  assert.doesNotMatch(team,/Bhupendra|Bhatore/);
+  assert.match(team,/Swetank Vaidya/);assert.match(team,/md:grid-cols-2/);
+});
+
+test('Verticals (services) sit below Consulting, and the navbar follows the page order',()=>{
+  const app=read('src/App.jsx');
+  const order=['<Portfolio','<Labs','<WorkingProcess','<Services','<Team','<Contact'].map(tag=>app.indexOf(tag));
+  assert.ok(order.every((position,index)=>position>0&&(index===0||position>order[index-1])),`section order ${order}`);
+  const nav=read('src/components/Navbar.jsx');
+  const links=['"portfolio"','"labs"','"process"','"services"','"team"','"contact"'].map(id=>nav.indexOf(`to: ${id}`));
+  assert.ok(links.every((position,index)=>position>0&&(index===0||position>links[index-1])),`navbar order ${links}`);
 });

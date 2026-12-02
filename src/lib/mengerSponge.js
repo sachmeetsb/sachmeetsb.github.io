@@ -72,6 +72,42 @@ export function createCoreMesh(radius = 0.23, rings = 12, segments = 24) {
   return {vertices: new Float32Array(vertices), faces};
 }
 
+// The sponge's vertices span ±1.5 on each axis, so at any rotation its outline
+// fits in a circle of diameter 3√3 ≈ 5.2 model units.
+const SPONGE_BOUNDING_DIAMETER = 5.2;
+const DESKTOP_MIN_WIDTH = 1024;
+// The hero copy keeps to the left of this fraction of the width on desktop.
+const DESKTOP_TEXT_FRACTION = 0.58;
+const NAVBAR_CLEARANCE = 96;
+// Keeps clear of the pause/rotate control along the bottom edge.
+const BOTTOM_CLEARANCE = 56;
+const EDGE_MARGIN = 48;
+const MOBILE_EDGE_MARGIN = 12;
+const MOBILE_WIDTH_FRACTION = 0.62;
+const MAX_DIAMETER = 680;
+
+/**
+ * Where the whole sponge fits without being clipped: in the free right-hand
+ * column beside the hero copy on desktop, and tucked against the right edge
+ * on smaller screens.
+ */
+export function spongeLayout(width, height) {
+  if (width >= DESKTOP_MIN_WIDTH) {
+    const left = width * DESKTOP_TEXT_FRACTION;
+    const right = width - EDGE_MARGIN;
+    const top = NAVBAR_CLEARANCE;
+    const bottom = height - BOTTOM_CLEARANCE;
+    const diameter = Math.max(0, Math.min(right - left, bottom - top, MAX_DIAMETER));
+    return {centerX: (left + right) / 2, centerY: (top + bottom) / 2, diameter};
+  }
+  const diameter = Math.min(width * MOBILE_WIDTH_FRACTION, height - NAVBAR_CLEARANCE - BOTTOM_CLEARANCE, MAX_DIAMETER);
+  return {
+    centerX: width - MOBILE_EDGE_MARGIN - diameter / 2,
+    centerY: Math.min(height * 0.48, 510),
+    diameter,
+  };
+}
+
 export function createSpongeScene(width, height) {
   const mesh = createMengerMesh();
   const core = createCoreMesh();
@@ -81,6 +117,7 @@ export function createSpongeScene(width, height) {
   const coreFaces = core.faces.map(face => ({...face, indices: face.indices.map(index => index + offset)}));
   return {
     width, height, mesh, vertices,
+    layout: spongeLayout(width, height),
     projected: new Float32Array(vertices.length),
     // Reuse the same tiny sort buffer and face records during mouse movement.
     visibleFaces: [],
@@ -101,13 +138,12 @@ export function corePulse(time) {
 }
 
 export function drawSponge(ctx, scene, rotation, pulse = 0) {
-  const {width, height, vertices, projected, visibleFaces, faceRecords} = scene;
+  const {width, height, vertices, projected, visibleFaces, faceRecords, layout} = scene;
   const cy = Math.cos(rotation.yaw), sy = Math.sin(rotation.yaw);
   const cp = Math.cos(rotation.pitch), sp = Math.sin(rotation.pitch);
   // Orthographic projection: a flat canvas view, with no perspective distortion.
-  const scale = Math.min(width * 0.84, height * 0.88, 850) / 5.2;
-  const centerX = width * (width >= 1024 ? 0.56 : 0.74);
-  const centerY = Math.min(height * 0.48, 510);
+  const scale = layout.diameter / SPONGE_BOUNDING_DIAMETER;
+  const {centerX, centerY} = layout;
   for (let i = 0; i < vertices.length; i += 3) {
     const x = vertices[i], y = vertices[i + 1], z = vertices[i + 2];
     const rx = x * cy + z * sy, rz = z * cy - x * sy;

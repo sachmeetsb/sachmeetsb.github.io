@@ -1,177 +1,165 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { HiArrowLeft, HiArrowRight, HiExternalLink } from "react-icons/hi";
 import Section from "./motion/Section";
 import Reveal from "./motion/Reveal";
 import { products } from "../data/portfolio";
-import ProjectList from "./portfolio/ProjectList";
+import { productIndustries } from "../data/productIndustries";
+import IndustryScroller from "./portfolio/IndustryScroller";
 import PhoneSimulator from "./portfolio/PhoneSimulator";
-import {pageForProduct, swipeDirection} from "../lib/productNavigation";
+import { groupProductsByIndustry, industryIndexOf, swipeDirection } from "../lib/productNavigation";
+import { useLenis } from "../lib/SmoothScroll";
+import { useReducedMotion } from "../lib/useReducedMotion";
 
-/** Follow catalogue order: five products on page 1, four on page 2, then the rest. */
-function pageSizesFor(count) {
-  const sizes = [];
-  let remaining = count;
-  for (const preferred of [5, 4]) {
-    if (remaining <= 0) break;
-    const take = Math.min(preferred, remaining);
-    sizes.push(take);
-    remaining -= take;
-  }
-  while (remaining > 0) {
-    const take = Math.min(5, remaining);
-    sizes.push(take);
-    remaining -= take;
-  }
-  return sizes.length ? sizes : [count];
-}
-const PAGE_SIZES = pageSizesFor(products.length);
-const pageStarts = PAGE_SIZES.reduce((acc, size, i) => {
-  acc.push(i === 0 ? 0 : acc[i - 1] + PAGE_SIZES[i - 1]);
-  return acc;
-}, []);
-const pageCount = PAGE_SIZES.length;
-const H2_MARGIN_BOTTOM = 40; // matches `mb-10` on the heading
+const industryGroups = groupProductsByIndustry(products, productIndustries);
+// The preview arrows walk industry by industry, in the scroller's order.
+const orderedProducts = industryGroups.flatMap((group) => group.products);
+const NAVBAR_OFFSET = 96;
+// After a pick, bring the preview up if it starts in the lower part of the screen.
+const PREVIEW_SCROLL_THRESHOLD = 0.5;
+const DETAILS_FADE_SECONDS = 0.25;
 
-/**
- * Permanent split: a paginated project list (left) and an always-on iPhone
- * simulator (right) that plays each product's interactive demo. Selecting a
- * product loads its demo into the phone; scrolling is plain page scroll.
- *
- * Portrait demos top-align with the Portfolio pill; landscape demos (which are
- * short, 16:9) are pushed down to start at the top of the first list item.
- */
-export default function Portfolio() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [page, setPage] = useState(0);
+function usePreviewSwipe(onSwipe) {
   const gesture = useRef(null);
   const suppressClick = useRef(false);
-  const selectProduct = (index) => {
-    const next = (index + products.length) % products.length;
-    setActiveIndex(next);
-    setPage(pageForProduct(next, pageStarts));
+  return {
+    onPointerDownCapture: (event) => {
+      suppressClick.current = false;
+      gesture.current = event.isPrimary && event.button === 0 ? { id: event.pointerId, x: event.clientX, y: event.clientY } : null;
+    },
+    onPointerMoveCapture: (event) => {
+      if (gesture.current?.id === event.pointerId && swipeDirection(gesture.current, { x: event.clientX, y: event.clientY })) suppressClick.current = true;
+    },
+    onPointerUpCapture: (event) => {
+      const start = gesture.current;
+      gesture.current = null;
+      if (start?.id !== event.pointerId) return;
+      const direction = swipeDirection(start, { x: event.clientX, y: event.clientY });
+      if (direction) {
+        suppressClick.current = true;
+        onSwipe(direction);
+      }
+    },
+    onPointerCancelCapture: () => {
+      gesture.current = null;
+      suppressClick.current = false;
+    },
+    // A swipe ends with a click on whatever is under the finger; swallow it.
+    onClickCapture: (event) => {
+      if (suppressClick.current && event.detail !== 0) {
+        event.preventDefault();
+        event.stopPropagation();
+        suppressClick.current = false;
+      }
+    },
   };
-  useEffect(() => {
-    const select = event => {
-      const index = products.findIndex(product => product.slug === event.detail);
-      if (index < 0) return;
-      setActiveIndex(index);
-      setPage(pageForProduct(index, pageStarts));
-      document.getElementById('portfolio')?.scrollIntoView({behavior:'auto', block:'start'});
-    };
-    window.addEventListener('portfolio:select', select);
-    return () => window.removeEventListener('portfolio:select', select);
-  }, []);
+}
 
-  const active = products[activeIndex];
-  const isLandscape = active.demo?.orientation === "landscape";
-  const changePage = (p) => {
-    const nextPage = Math.max(0, Math.min(pageCount - 1, p));
-    if (nextPage === page) return;
-    setPage(nextPage);
-    setActiveIndex(pageStarts[nextPage]);
+function PreviewDetails({ product, group, position, onStep }) {
+  const reduced = useReducedMotion();
+  const stepClass = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 text-white hover:border-white/50";
+  return (
+    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={product.slug}
+          initial={reduced ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduced ? { opacity: 1 } : { opacity: 0, y: -8 }}
+          transition={{ duration: DETAILS_FADE_SECONDS }}
+          className="min-w-0"
+          aria-live="polite"
+        >
+          <span className="font-mono text-[11px] tracking-[0.14em] uppercase" style={{ color: group.color }}>
+            {group.name} · {position}
+          </span>
+          <h3 className="mt-1 font-display text-[28px] md:text-[34px] font-extrabold leading-tight text-white">{product.name}</h3>
+          <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-white/65">{product.description}</p>
+          {product.frontendUrl && (
+            <a
+              href={product.frontendUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-flex items-center gap-1.5 font-display text-[15px] font-semibold text-saffron-core hover:text-white"
+            >
+              Open the app <HiExternalLink aria-hidden="true" />
+            </a>
+          )}
+        </motion.div>
+      </AnimatePresence>
+      <div className="flex gap-2 self-end sm:self-auto sm:pt-1">
+        <button type="button" onClick={() => onStep(-1)} aria-label="Previous product" className={stepClass}><HiArrowLeft aria-hidden="true" /></button>
+        <button type="button" onClick={() => onStep(1)} aria-label="Next product" className={stepClass}><HiArrowRight aria-hidden="true" /></button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Industry scroller on top, one preview below. Picking a product in any
+ * industry card plays it in the preview; the arrows and a swipe on the
+ * preview step through every product in industry order.
+ */
+export default function Portfolio() {
+  const [activeSlug, setActiveSlug] = useState(orderedProducts[0].slug);
+  const previewRef = useRef(null);
+  const lenis = useLenis();
+  const reduced = useReducedMotion();
+  const activeIndex = orderedProducts.findIndex((product) => product.slug === activeSlug);
+  const activeIndustry = industryIndexOf(industryGroups, activeSlug);
+  const active = orderedProducts[activeIndex];
+
+  const step = (direction) => {
+    const next = (activeIndex + direction + orderedProducts.length) % orderedProducts.length;
+    setActiveSlug(orderedProducts[next].slug);
   };
 
-  // Measure the heading so a landscape phone can drop to the first list item
-  // (the list starts right below the heading).
-  const headingRef = useRef(null);
-  const [headingOffset, setHeadingOffset] = useState(0);
-  useEffect(() => {
-    const el = headingRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() =>
-      setHeadingOffset(el.offsetHeight + H2_MARGIN_BOTTOM)
-    );
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+  // A pick should visibly do something: if the preview starts low on the
+  // screen (phones, short screens), glide down to it.
+  const pickProduct = (slug) => {
+    setActiveSlug(slug);
+    const previewTop = previewRef.current?.getBoundingClientRect().top;
+    if (previewTop === undefined || previewTop < window.innerHeight * PREVIEW_SCROLL_THRESHOLD) return;
+    // An absolute position, so the preview stops just below the fixed navbar.
+    const target = window.scrollY + previewTop - NAVBAR_OFFSET;
+    if (lenis) lenis.scrollTo(target);
+    else window.scrollTo({ top: target, behavior: reduced ? "auto" : "smooth" });
+  };
+
+  const swipeHandlers = usePreviewSwipe(step);
 
   return (
-    <Section id="portfolio" className="pt-14 md:pt-20 pb-4" style={{touchAction:'pan-y pinch-zoom'}}
-      onPointerDownCapture={event => {
-        suppressClick.current = false;
-        gesture.current = event.isPrimary && event.button === 0
-          ? {id:event.pointerId,x:event.clientX,y:event.clientY,list:Boolean(event.target.closest('[data-product-list]'))} : null;
-      }}
-      onPointerMoveCapture={event => {
-        if (gesture.current?.id === event.pointerId && swipeDirection(gesture.current,{x:event.clientX,y:event.clientY})) suppressClick.current = true;
-      }}
-      onPointerUpCapture={event => {
-        const start = gesture.current;
-        gesture.current = null;
-        if (start?.id !== event.pointerId) return;
-        const direction = swipeDirection(start,{x:event.clientX,y:event.clientY});
-        if (direction) {
-          suppressClick.current = true;
-          if (start.list) changePage(page + direction);
-          else selectProduct(activeIndex + direction);
-        }
-      }}
-      onPointerCancelCapture={() => {gesture.current = null; suppressClick.current = false;}}
-      onClickCapture={event => {
-        if (suppressClick.current && event.detail !== 0) {event.preventDefault();event.stopPropagation();suppressClick.current = false;}
-      }}>
-      {/* Pill in its own row ; the grid below starts flush with its bottom, so
-          a portrait phone's top lands exactly at the pill's ending. */}
-      <Reveal className="mb-6">
-        <span className="inline-block bg-saffron text-white rounded-pill px-6 py-2 font-display font-bold text-[22px] shadow-glow-saffron">
-          Portfolio
+    <Section id="portfolio" className="pt-14 md:pt-20 pb-8">
+      <Reveal className="mb-8 flex flex-col gap-5 md:flex-row md:items-center md:gap-10">
+        <span className="inline-block self-start rounded-pill bg-saffron px-6 py-2 font-display text-[22px] font-bold text-white shadow-glow-saffron">
+          Products
         </span>
+        <h2 className="font-display text-[30px] md:text-[40px] font-extrabold leading-tight text-white" style={{ letterSpacing: "-1px" }}>
+          Products by industry
+        </h2>
       </Reveal>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,420px)_1fr] gap-10 items-start">
-        {/* Left: heading + paginated list */}
-        <div data-product-list role="region" aria-label="Product pages" tabIndex={0}
-          className="min-w-0 select-none"
-          onDragStart={event=>event.preventDefault()}
-          onKeyDown={event=>{
-            if(event.key==='ArrowLeft'||event.key==='ArrowRight') {
-              event.preventDefault();changePage(page+(event.key==='ArrowRight'?1:-1));
-            }
-          }}>
-          <h2
-            ref={headingRef}
-            className="font-display font-extrabold text-[32px] md:text-[40px] text-white leading-tight mb-10"
-            style={{ letterSpacing: "-1px" }}
-          >
-            Products & projects
-          </h2>
+      <IndustryScroller
+        groups={industryGroups}
+        activeSlug={activeSlug}
+        activeIndustry={activeIndustry}
+        onSelectProduct={pickProduct}
+      />
 
-          <ProjectList
-            items={products}
-            activeIndex={activeIndex}
-            onSelect={selectProduct}
-            page={page}
-            pageCount={pageCount}
-            onPage={changePage}
-            pageStart={pageStarts[page]}
-            pageSize={PAGE_SIZES[page]}
-          />
-        </div>
-
-        {/* One player at every breakpoint: no hidden duplicate playback. */}
-        <div className="lg:pt-[var(--demo-offset)] min-w-0" style={{'--demo-offset':`${isLandscape ? headingOffset : 0}px`}}>
-          <div className="flex items-center justify-between gap-3 mb-4">
-            <button type="button" onClick={()=>selectProduct(activeIndex-1)} aria-label="Previous product demo" className="min-w-11 min-h-11 rounded-full border border-white/25 text-white">←</button>
-            <p className="text-center text-white/70 text-sm" aria-live="polite">{active.name} · {activeIndex+1}/{products.length}<span className="block text-xs mt-1">Swipe anywhere in this product area</span></p>
-            <button type="button" onClick={()=>selectProduct(activeIndex+1)} aria-label="Next product demo" className="min-w-11 min-h-11 rounded-full border border-white/25 text-white">→</button>
-          </div>
-          <div className="lg:hidden mb-4 pl-5">
-            <h3 className="font-display font-bold text-[28px] text-white leading-tight">
-              {active.name}
-            </h3>
-            <p className="font-display text-[15px] text-saffron-core">
-              {active.tagline}
-            </p>
-            {active.frontendUrl && (
-              <a
-                href={active.frontendUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 mt-2 font-mono text-[11px] tracking-[0.12em] uppercase text-saffron-core"
-              >
-                Open app ↗
-              </a>
-            )}
-          </div>
+      <div
+        ref={previewRef}
+        data-product-preview
+        className="mt-10 rounded-card border border-white/10 bg-white/[0.03] p-5 sm:p-8 md:p-10"
+        style={{ touchAction: "pan-y pinch-zoom" }}
+        {...swipeHandlers}
+      >
+        <PreviewDetails
+          product={active}
+          group={industryGroups[activeIndustry]}
+          position={`${activeIndex + 1} of ${orderedProducts.length}`}
+          onStep={step}
+        />
+        <div className="mx-auto max-w-[960px]">
           <PhoneSimulator product={active} />
         </div>
       </div>

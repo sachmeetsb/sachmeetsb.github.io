@@ -3,7 +3,6 @@ import Section from "./motion/Section";
 import { Stagger, StaggerItem } from "./motion/Reveal";
 
 const collaborations = [
-  {project:"Khoj", people:[{name:"Bhupendra Bhatore", detail:"Education-sector experience in Indore."}]},
   {project:"Kartar Hardware", people:[{name:"Swetank Vaidya", detail:"Five years of experience in EV charging infrastructure."}]},
   {project:"VR Architecture", href:"/products/vr-real-estate-tour/", people:[
     {name:"Vikas Kumar",detail:"Delhi-based architect."},
@@ -27,7 +26,7 @@ export default function Team() {
       </div>
     </div>
     <h3 className="font-display text-[26px] text-white font-bold mb-7">Project partners</h3>
-    <Stagger className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <Stagger className="grid grid-cols-1 md:grid-cols-2 gap-6">
       {collaborations.map(group => <StaggerItem key={group.project}>
         <article className="h-full rounded-card border border-white/10 bg-white/[0.04] p-8">
           <h4 className="font-display text-[22px] text-saffron-core font-bold mb-6">{group.href ? <a href={group.href}>{group.project} ↗</a> : group.project}</h4>

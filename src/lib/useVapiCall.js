@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { NAINA_CALL_SETTINGS, TOUR_GUIDE_RULES } from "./nainaGuide";
 
 const PUBLIC_KEY = import.meta.env.VITE_VAPI_PUBLIC_KEY;
 const ASSISTANT_ID = import.meta.env.VITE_VAPI_ASSISTANT_ID;
@@ -11,8 +12,8 @@ const ASSISTANT_ID = import.meta.env.VITE_VAPI_ASSISTANT_ID;
  * `speaking` is true while the assistant is talking (for orb feedback).
  *
  * Page context is supplied to a dashboard-configured assistant via
- * assistantOverrides.variableValues ({{pageContent}}, {{currentSection}}), and
- * live scroll updates are pushed mid-call with sendContext().
+ * assistantOverrides.variableValues ({{pageContent}}, {{currentSection}});
+ * timing and note-taking settings come from nainaGuide.js.
  */
 export function useVapiCall() {
   const vapiRef = useRef(null);
@@ -27,7 +28,15 @@ export function useVapiCall() {
     }
     const { default: Vapi } = await import("@vapi-ai/web");
     const vapi = new Vapi(PUBLIC_KEY);
-    vapi.on("call-start", () => setStatus("active"));
+    vapi.on("call-start", () => {
+      setStatus("active");
+      // Silent: shapes her behaviour without prompting a spoken reply.
+      vapi.send({
+        type: "add-message",
+        message: { role: "system", content: TOUR_GUIDE_RULES },
+        triggerResponseEnabled: false,
+      });
+    });
     vapi.on("call-end", () => {
       setStatus("idle");
       setSpeaking(false);
@@ -58,6 +67,7 @@ export function useVapiCall() {
           firstMessage: "Hi Welcome to Kartar AI Labs",
           firstMessageMode: "assistant-speaks-first",
           variableValues: { pageContent, currentSection },
+          ...NAINA_CALL_SETTINGS,
         });
       } catch (e) {
         console.error("[vapi] start failed", e);

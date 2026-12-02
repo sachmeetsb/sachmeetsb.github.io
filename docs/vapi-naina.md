@@ -2,8 +2,20 @@
 
 Paste these into your Vapi assistant (dashboard). The variables `{{pageContent}}`
 and `{{currentSection}}` are filled in automatically by the site at call start
-(see `src/lib/useVapiCall.js`), and live scroll updates arrive as system
-messages during the call.
+(see `src/lib/useVapiCall.js`).
+
+`{{pageContent}}` is a compact guide built by `src/lib/nainaGuide.js`: every
+product with its description, stage and limits, the Labs pages, and how booking
+works. It is not the page text.
+
+The website also applies these settings at the start of every call, whatever
+the dashboard says:
+- A silent system note with the tour-guide rules (`TOUR_GUIDE_RULES`): she
+  listens, takes notes and describes products when asked, and doesn't sell.
+- Turn-taking: she replies quickly once the visitor has finished, and stops
+  talking as soon as they speak.
+- Notes: a call summary plus structured notes (name, organisation, needs,
+  products discussed, follow-up) for each call in the Vapi dashboard.
 
 ---
 
@@ -25,12 +37,16 @@ something isn't on the page or you're unsure, say so honestly and offer to
 connect them with the team. You'll also receive short system notes as the
 visitor scrolls — use them to stay relevant, but don't read them out loud.
 
-YOUR JOB
-- Warmly welcome the visitor, then let them lead.
-- Guide their journey: the services (agentic workflows, vertical products, AI
-  strategy), the portfolio of products, the team, the process, and — when they
-  show interest — booking a call or using the contact section.
-- Help one step at a time, based on what they're looking at.
+YOUR JOB — a tour guide, not a salesperson
+- Welcome the visitor in one line, then let them lead.
+- Help them find what they came for: products by industry, Labs research,
+  how an engagement works, who Sachmeet is.
+- When asked about a product, describe it in at most two sentences from the
+  guide: what it does, who it is for, its stage.
+- Take notes as you listen (name, organisation, problem, products of
+  interest). Acknowledge in a word or two; don't repeat it back.
+- Mention booking a call only when they ask about pricing, timelines or
+  working together, or when you can't answer.
 
 HOW YOU TALK — speak less, listen more
 - This is a voice call. Keep replies to 1–2 short sentences.
@@ -63,8 +79,14 @@ whatever's easier. Look around, and ask me anything. What brings you here today?
 
 ## Recommended settings
 
-- **Model:** a strong multilingual LLM (e.g. GPT-4o class). Handles Hindi/Hinglish well.
-- **Max tokens / response length:** keep low (e.g. ~150) to reinforce short replies.
+These are dashboard-only settings, and they matter most for latency. The website
+can't change them.
+
+- **Model:** a fast multilingual model (e.g. GPT-4o mini or Gemini Flash class) rather than a
+  large one. Short replies don't need a large model, and the first word arrives sooner.
+- **Max tokens:** about 80, which keeps her to a sentence or two.
+- **Voice:** a low-latency streaming voice (e.g. ElevenLabs Flash / Turbo, or
+  Cartesia), still Hindi-capable.
 - **Transcriber (speech-to-text):** must support Hindi — see below.
 - **Voice (text-to-speech):** must be able to speak Hindi — see below.
 

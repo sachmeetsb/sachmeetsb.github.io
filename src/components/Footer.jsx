@@ -21,9 +21,10 @@ export default function Footer() {
           </nav>
           <div>
             <nav aria-label="Footer navigation" className="grid grid-cols-2 gap-3 mb-8">
-              <a href="#portfolio">Products</a><a href="#services">Services</a>
-              <a href="#process">Process</a><a href="#team">About</a>
-              <a href="#contact">Book a Call</a><a href="/privacy/">Privacy</a>
+              <a href="#portfolio">Products</a><a href="/labs/">Labs</a>
+              <a href="#process">Consulting</a><a href="#services">Verticals</a>
+              <a href="#team">About</a><a href="#contact">Book a Call</a>
+              <a href="/privacy/">Privacy</a>
             </nav>
             <EmailContact className="text-white/75 hover:text-white" />
             <a className="inline-flex min-h-11 items-center text-saffron-core" href="https://www.linkedin.com/company/kartar-ai/" target="_blank" rel="noopener noreferrer">Kartar on LinkedIn ↗</a>

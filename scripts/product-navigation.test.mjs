@@ -1,21 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {pageForProduct,swipeDirection} from '../src/lib/productNavigation.js';
+import {groupProductsByIndustry,industryIndexOf,swipeDirection} from '../src/lib/productNavigation.js';
 import {productIndustries} from '../src/data/productIndustries.js';
 import {products} from '../src/data/portfolio.js';
 import {readFileSync} from 'node:fs';
 
-test('product-list swipes turn pages while demo swipes select products',()=>{
+test('the industry scroller is the only product navigator, with the preview below it',()=>{
   const source=readFileSync(new URL('../src/components/Portfolio.jsx',import.meta.url),'utf8');
-  assert.match(source,/data-product-list role="region" aria-label="Product pages"/);
-  assert.match(source,/if \(start.list\) changePage\(page \+ direction\)/);
-  assert.match(source,/else selectProduct\(activeIndex \+ direction\)/);
-  assert.match(source,/if \(nextPage === page\) return/);
+  assert.doesNotMatch(source,/ProjectList/);
+  assert.ok(source.indexOf('<IndustryScroller')<source.indexOf('data-product-preview'),'preview sits below the scroller');
+  assert.match(source,/usePreviewSwipe\(step\)/);
+  const app=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8');
+  assert.doesNotMatch(app,/LogoBar|ProductCarousel/);
 });
 
-test('old industry strip is removed and replacement has compact top spacing',()=>{
-  assert.doesNotMatch(readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8'),/LogoBar/);
-  assert.match(readFileSync(new URL('../src/components/ProductCarousel.jsx',import.meta.url),'utf8'),/pt-10 md:pt-14/);
+test('products group by industry in selector order, keeping unassigned products',()=>{
+  const groups=groupProductsByIndustry(products,productIndustries);
+  assert.deepEqual(groups.map(group=>group.name),['Legal','Academics','Enterprise','Media']);
+  assert.deepEqual(groups[0].products.map(product=>product.slug),['lawyerboss','nyayalegal','nyayabox']);
+  assert.equal(industryIndexOf(groups,'datamind'),2);
+  const extra=groupProductsByIndustry([...products,{slug:'new-thing',name:'New'}],productIndustries);
+  assert.equal(extra.at(-1).name,'More');
+  assert.deepEqual(extra.at(-1).products.map(product=>product.slug),['new-thing']);
 });
 
 test('edited recordings use matching dimensions and rebased chapter timings',()=>{
@@ -50,16 +56,10 @@ test('horizontal swipes navigate, without treating scrolls or taps as swipes',()
   for(const end of [{x:205,y:204},{x:180,y:80},{x:260,y:260}]) assert.equal(swipeDirection(start,end),0);
   assert.equal(swipeDirection(null,start),0);
 });
-test('selected product remains on its matching page, including boundaries',()=>{
-  const starts=[0,5,9];
-  assert.deepEqual(Array.from({length:12},(_,i)=>pageForProduct(i,starts)),[0,0,0,0,0,1,1,1,1,2,2,2]);
-});
-
-test('NyayaBox is on the first product page without replacing NyayaLegal',()=>{
-  const boxIndex=products.findIndex(p=>p.slug==='nyayabox');
-  assert.ok(boxIndex>=0&&boxIndex<5);
-  assert.equal(pageForProduct(boxIndex,[0,5,9]),0);
-  const box=products[boxIndex];
+test('NyayaBox sits in the Legal industry beside NyayaLegal',()=>{
+  const groups=groupProductsByIndustry(products,productIndustries);
+  const box=products.find(p=>p.slug==='nyayabox');
+  assert.equal(groups[industryIndexOf(groups,'nyayabox')].name,'Legal');
   assert.equal(box.name,'NyayaBox');
   assert.match(box.description,/local-first deployment of NyayaLegal/);
   assert.equal(box.hasRecording,false);
@@ -68,15 +68,4 @@ test('NyayaBox is on the first product page without replacing NyayaLegal',()=>{
   assert.equal(legal.name,'NyayaLegal');
   assert.equal(legal.frontendUrl,'https://yukti.kartar.ai/');
   assert.equal(legal.demo.video,'/media/demos/nyayalegal.mp4');
-});
-
-test('first-page order is preserved and Vimarsha exchanges positions with QuantumExp',()=>{
-  assert.deepEqual(products.slice(0,5).map(p=>p.slug),[
-    'khoj-learning','satya-social','lawyerboss','nyayalegal','nyayabox',
-  ]);
-  assert.equal(products[8].slug,'vimarsha');
-  assert.equal(products[9].slug,'quantumexp');
-  assert.equal(pageForProduct(3,[0,5,9]),0);
-  assert.equal(pageForProduct(8,[0,5,9]),1);
-  assert.equal(pageForProduct(9,[0,5,9]),2);
 });

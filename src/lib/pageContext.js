@@ -1,26 +1,16 @@
-// Helpers for giving the voice agent awareness of the page and the user's
-// current scroll position.
+// Tells the voice agent which section the visitor is looking at.
 
 const SECTION_LABELS = {
   hero: "Hero / intro",
-  services: "Services",
-  portfolio: "Portfolio",
+  services: "Verticals",
+  portfolio: "Products",
+  labs: "Labs",
   "industry-solutions": "Industry Solutions",
-  process: "Our Process",
+  process: "Consulting",
   team: "About",
   testimonials: "Testimonials",
   contact: "Contact",
 };
-
-/** A trimmed text snapshot of the page, capped so it stays prompt-friendly. */
-export function getPageText(max = 8000) {
-  const main = document.querySelector("main") || document.body;
-  const text = (main.innerText || "")
-    .replace(/[ \t]+\n/g, "\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-  return text.length > max ? `${text.slice(0, max)}…` : text;
-}
 
 /** The section currently filling most of the viewport, plus scroll progress. */
 export function getCurrentView() {
