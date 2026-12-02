@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {useReducedMotion} from '../lib/useReducedMotion';
 import {attachMengerSponge} from '../lib/mengerSponge';
+import HeroPlusField from './HeroPlusField';
 
 export default function HeroMengerSponge() {
   const canvas = useRef(null);
@@ -20,6 +21,7 @@ export default function HeroMengerSponge() {
   useEffect(() => { controller.current?.setPaused?.(reduced || paused); }, [reduced, paused]);
 
   return <>
+    <HeroPlusField paused={paused} />
     <canvas ref={canvas} data-hero-sponge aria-hidden="true"
       className="absolute inset-0 w-full h-full pointer-events-none" />
     {!reduced && <button type="button" onClick={() => setPaused(value => !value)}
