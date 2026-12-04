@@ -5,7 +5,7 @@
 // drawn. That flow neither bunches nor thins the pluses, so the lattice keeps
 // the same even look it had as a static pattern, only bent around the cube.
 
-import {spongeLayout, spongeResolution} from './mengerSponge.js';
+import {spongeLayout} from './mengerSponge.js';
 
 // The lattice and shape of the original static pattern (a 60px tile holding
 // four pluses), so the moving field looks like the old background.
@@ -22,6 +22,9 @@ const FADE_RADII = 1;
 // Rows this close to the cube's centre line would stall on its front face.
 const MIN_AXIS_OFFSET = 4;
 const FRAME_MS = 1000 / 30;
+// At 1.8% opacity a plus only shows when its 2px arms land crisply on whole
+// device pixels; a scaled-down canvas blurs them into the background.
+const MAX_PIXEL_RATIO = 2;
 // After a pause (tab switch, scroll away), resume from where the pluses were.
 const MAX_STEP_SECONDS = 0.1;
 
@@ -120,7 +123,12 @@ export function stepPlusField(field, seconds) {
   return field;
 }
 
-function drawPluses(ctx, width, height, pluses, opacityOf) {
+/** Rounds a position to the nearest device pixel, keeping the arms sharp. */
+function snapToPixel(value, pixelRatio) {
+  return Math.round(value * pixelRatio) / pixelRatio;
+}
+
+function drawPluses(ctx, width, height, pluses, opacityOf, pixelRatio) {
   ctx.clearRect(0, 0, width, height);
   ctx.fillStyle = '#ffffff';
   const half = PLUS_ARM / 2;
@@ -128,10 +136,12 @@ function drawPluses(ctx, width, height, pluses, opacityOf) {
   for (const plus of pluses) {
     const opacity = opacityOf(plus);
     if (opacity <= 0) continue;
+    const x = snapToPixel(plus.x, pixelRatio);
+    const y = snapToPixel(plus.y, pixelRatio);
     ctx.globalAlpha = opacity;
-    ctx.fillRect(plus.x - half, plus.y - halfThickness, PLUS_ARM, PLUS_THICKNESS);
-    ctx.fillRect(plus.x - halfThickness, plus.y - half, PLUS_THICKNESS, half - halfThickness);
-    ctx.fillRect(plus.x - halfThickness, plus.y + halfThickness, PLUS_THICKNESS, half - halfThickness);
+    ctx.fillRect(x - half, y - halfThickness, PLUS_ARM, PLUS_THICKNESS);
+    ctx.fillRect(x - halfThickness, y - half, PLUS_THICKNESS, half - halfThickness);
+    ctx.fillRect(x - halfThickness, y + halfThickness, PLUS_THICKNESS, half - halfThickness);
   }
   ctx.globalAlpha = 1;
 }
@@ -152,8 +162,8 @@ export function attachPlusField(canvas, {paused = false, still = false, environm
 
   const draw = () => {
     if (!size) return;
-    if (still) drawPluses(ctx, size.width, size.height, staticPluses(size.width, size.height), plus => plus.opacity);
-    else if (field) drawPluses(ctx, size.width, size.height, field.pluses, plus => fadeOpacity(plus.x, field.obstacle));
+    if (still) drawPluses(ctx, size.width, size.height, staticPluses(size.width, size.height), plus => plus.opacity, size.pixelRatio);
+    else if (field) drawPluses(ctx, size.width, size.height, field.pluses, plus => fadeOpacity(plus.x, field.obstacle), size.pixelRatio);
   };
   const stop = () => {
     if (frame !== null) env.cancelAnimationFrame(frame);
@@ -180,11 +190,11 @@ export function attachPlusField(canvas, {paused = false, still = false, environm
     if (disposed) return;
     const {width, height} = host.getBoundingClientRect();
     if (!width || !height) { field = null; size = null; stop(); return; }
-    const resolution = spongeResolution(width, height);
-    canvas.width = resolution.width;
-    canvas.height = resolution.height;
-    ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
-    size = {width, height};
+    const pixelRatio = Math.min(Math.max(env.devicePixelRatio || 1, 1), MAX_PIXEL_RATIO);
+    canvas.width = Math.round(width * pixelRatio);
+    canvas.height = Math.round(height * pixelRatio);
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    size = {width, height, pixelRatio};
     field = still ? null : createPlusField(width, height);
     draw();
     sync();

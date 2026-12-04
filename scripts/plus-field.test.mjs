@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {
-  FLOW_SPEED, PLUS_SPACING, createPlusField, fadeOpacity, flowObstacle, flowVelocity, staticPluses, stepPlusField,
+  FLOW_SPEED, PLUS_SPACING, attachPlusField, createPlusField, fadeOpacity, flowObstacle, flowVelocity, staticPluses, stepPlusField,
 } from '../src/lib/plusField.js';
 import {spongeLayout} from '../src/lib/mengerSponge.js';
 
@@ -69,4 +69,49 @@ test('reduced motion keeps the original even pattern; the hero uses the moving f
   const component = read('src/components/HeroPlusField.jsx');
   assert.match(component, /PATTERN_OPACITY = 0\.018/);
   assert.match(component, /still: reduced/);
+});
+
+/** A canvas and browser stand-in that records what the field draws. */
+function fakeHero({width, height, pixelRatio}) {
+  const rects = [];
+  const ctx = {
+    transform: null,
+    setTransform(...matrix) { this.transform = matrix; },
+    clearRect() { rects.length = 0; },
+    fillRect(x, y, w, h) { rects.push([x, y, w, h]); },
+  };
+  const canvas = {width: 0, height: 0, getContext: () => ctx, parentElement: {getBoundingClientRect: () => ({width, height})}};
+  let frame = null, timer = null, showHero = null;
+  const environment = {
+    devicePixelRatio: pixelRatio,
+    document: {hidden: false, addEventListener() {}, removeEventListener() {}},
+    ResizeObserver: class { observe() {} disconnect() {} },
+    IntersectionObserver: class { constructor(callback) { showHero = callback; } observe() {} disconnect() {} },
+    requestAnimationFrame: callback => { frame = callback; return 1; },
+    cancelAnimationFrame() {},
+    setTimeout: callback => { timer = callback; return 1; },
+    clearTimeout() {},
+  };
+  const runFrames = (count, frameMs) => {
+    showHero([{isIntersecting: true}]);
+    for (let index = 0; index < count; index++) { frame(index * frameMs); timer(); }
+  };
+  return {canvas, ctx, rects, environment, runFrames};
+}
+
+test('the field draws at full device resolution with pluses on whole device pixels, so its faint pluses stay visible', () => {
+  const ODD_FRAME_MS = 37;
+  for (const pixelRatio of [1, 2]) {
+    const hero = fakeHero({width: 1440, height: 900, pixelRatio});
+    const dispose = attachPlusField(hero.canvas, {environment: hero.environment});
+    assert.equal(hero.canvas.width, 1440 * pixelRatio, 'no downscaled canvas to blur the arms');
+    assert.equal(hero.canvas.height, 900 * pixelRatio);
+    assert.deepEqual(hero.ctx.transform, [pixelRatio, 0, 0, pixelRatio, 0, 0]);
+    hero.runFrames(20, ODD_FRAME_MS);
+    assert.ok(hero.rects.length > 0);
+    for (const [x, y] of hero.rects) {
+      assert.ok(Number.isInteger(x * pixelRatio) && Number.isInteger(y * pixelRatio), `plus arm at ${x},${y} is off the pixel grid`);
+    }
+    dispose();
+  }
 });
