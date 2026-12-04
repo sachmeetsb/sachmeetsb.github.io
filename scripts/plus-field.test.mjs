@@ -67,7 +67,7 @@ test('reduced motion keeps the original even pattern; the hero uses the moving f
   assert.doesNotMatch(hero, /data:image\/svg\+xml/);
   assert.match(read('src/components/HeroMengerSponge.jsx'), /<HeroPlusField paused=\{paused\}/);
   const component = read('src/components/HeroPlusField.jsx');
-  assert.match(component, /PATTERN_OPACITY = 0\.018/);
+  assert.match(component, /PATTERN_OPACITY = 0\.07;/);
   assert.match(component, /still: reduced/);
 });
 

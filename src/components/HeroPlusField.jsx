@@ -3,8 +3,9 @@ import {useReducedMotion} from '../lib/useReducedMotion';
 import {attachPlusField} from '../lib/plusField';
 
 // The pluses are drawn in full white and faded by the canvas's own opacity,
-// matching the old static pattern's colour while keeping smooth fades.
-const PATTERN_OPACITY = 0.018;
+// keeping smooth fades. The old pattern's 1.8% was only ~4 levels above the
+// background, invisible on many screens; 7% shows as a quiet texture.
+const PATTERN_OPACITY = 0.07;
 
 export default function HeroPlusField({paused}) {
   const canvas = useRef(null);
