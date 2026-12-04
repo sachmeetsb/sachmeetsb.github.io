@@ -8,47 +8,49 @@
 export const labs = [
   {
     slug: "eml",
-    title: "EML: one operator for elementary mathematics",
-    shortTitle: "EML experiments",
-    area: "Mathematics · Machine learning",
-    status: "Active research",
+    title: "EML: one operator from mathematical discovery to verified hardware",
+    shortTitle: "EML platform",
+    area: "Mathematics · Formal verification · Hardware",
+    status: "v1.0.1 released · Zenodo DOI",
     summary:
-      "Every elementary function can be built from one binary operation, eml(a, b) = exp(a) − Log(b), and the constant 1. We index those expression trees with Gödel numbers, search them, prove results about them in Lean, and train models that write them.",
+      "A closed discovery and verification engine built on one binary operator, eml(a, b) = exp(a) − Log(b), proving 3,853 Lean 4 theorems with zero sorry and compiling verified integrators, bilinear RTL kernels, interval verifiers, and quantum circuits.",
     sections: [
       {
-        heading: "The question",
+        heading: "The foundation",
         paragraphs: [
-          "Odrzywołek (2026) showed that eml(a, b) = exp(a) − Log(b), together with the constant 1, generates every elementary function. For example, eml(x, 1) is exp(x), because Log(1) = 0. We asked how far a mathematical language built on this single operator can go, and whether a model that speaks it can find new mathematics.",
-          "Each tree gets a deterministic, decodable Gödel integer ID. A registry can store it, a search can reuse it, and a verifier can rebuild the exact expression that a claim is about.",
+          "Every elementary function compiles into a tree of one operator, eml(a, b) = exp(a) − Log(b), and the constant 1. We built a complete pipeline from GPU discovery through 256-bit Arb interval certification and Lean 4.19.0 kernel verification directly to C99, Verilog-2001, Stim, and OpenQASM 3.0.",
+          "Every claim carries an explicit epistemic grade in TRUST_BOUNDARY.md, and every bug caught during development is logged openly in ERRATA.md.",
         ],
       },
       {
-        heading: "What the experiments found",
+        heading: "What we built and verified",
         facts: [
-          ["Exhaustive sweeps", "3,873 trees to depth four formed 3,540 numerical classes; reusing subtree evaluations reached 261,876 classes at depth six."],
-          ["Minimal constructions", "x + 1 needs exactly 13 operations: no tree with 12 or fewer exists, and Lean checks the 13-operation construction."],
-          ["Laws of the operator", "Through six internal nodes over {1, x, y}, 6,809 identities follow from 116 rules (66 with schemas). About 99% of rules say that exp and Log cancel modulo 2πi."],
-          ["Constants as fixed points", "Ω = W(1), ln 2, 1/2, the golden ratio and √2 are fixed points of small self-similar trees. Lean proves each fixed-point equation."],
-          ["Riemann hypothesis as a program", "A fixed-size EML program computes Lagarias's quantity L_n exactly for every n ≥ 1. Lean proves that \"every L_n ≥ 0\" is equivalent to Lagarias's criterion for RH."],
-          ["A math dictionary as one circuit", "678 of 2,230 Fungrim equalities compile to EML circuits. Sharing subtrees reduces 27,910 separate gates to 5,014."],
-          ["Transformers in EML", "A whole transformer block compiles to 1,967 eml gates and matches float64 to 3e-16."],
-          ["Language model", "A four-token decoder trained on trees of size ≤ 6 solves 92% of unseen size-7 functions within 10,000 candidates, and 74% of size-8 functions after two generate-verify-retrain rounds."],
+          ["Formal proof corpus", "3,853 Lean 4 declarations across 116 modules with zero sorry and zero custom axioms, paired with 44.2M evaluated EML terms and 7,961 Arb-certified identities."],
+          ["eml-certify (Interval Verifier)", "256-bit DualArb continuum verifier and minimax synthesizer that certifies worst-case error across [a, b], catches hidden poles and unitary breaches, and emits C99 and Triton kernels."],
+          ["eml-fast-bilinear (RTL & FHE)", "11 depth-1 fast bilinear kernels in C99, Verilog-2001, and finite-field Python cutting DSP48 multipliers and R1CS constraints by up to 67% across Cl(3,0), Dual Quaternions, Complex 2×2, and Sym_3."],
+          ["eml-integrators (Symplectic & Trotter)", "Drop-in Python and C99 splitting schemes where EML-5S achieves 8.84× lower 2D TFIM error than Suzuki-4 and 100% 20D HMC acceptance, and EML-RKN-4S beats PEFRL by 1.35× on Kepler orbits."],
+          ["eml-qec-scheduler (105q Willow QEC)", "Dropout-aware rotated surface code verifier and Stim/PyMatching multi-round compiler delivering 12× to 34× lower logical error than naive schedules up to 105 qubits."],
+          ["eml-quantum-circuits (Exact Speedups)", "9 Arb-certified exact quantum query speedups including NAE_3 in 1 CZ and 4-bit 2.0× speedup in 3 CZs, plus an ancilla-free Bell Attention kernel (-87.5% CNOTs) and 64-qubit QSVT Attention."],
         ],
       },
       {
         heading: "How we grade a claim",
         paragraphs: [
-          "Every result carries its evidence grade. Lean means a kernel-checked theorem with no gaps. Exhaustive means every tree up to the stated size was examined. Probe-true means the identity passed numerical probes at 50 and 100 digits. Measured means a count produced by a stated procedure and budget. A probe match is evidence, not a proof.",
+          "Every result carries its evidence grade: PROVED_LEAN4 for kernel-checked Lean theorems, CERTIFIED_ARB_256B for 256-bit interval enclosures, VERIFIED_EXACT_CLIFFORD for binary symplectic stabilizer checks, and STIM_PYMATCHING_CIRCUIT_NOISE for multi-round depolarizing Monte Carlo.",
         ],
       },
       {
         heading: "What it is not",
         paragraphs: [
-          "This is a research corpus, not a finished mathematical language model. The RH program is equivalent to Lagarias's criterion, and Lagarias's own equivalence with RH is not formalised. Nothing here proves or disproves the Riemann hypothesis.",
+          "This is an open, auditable discovery and verification toolchain rather than a black-box oracle. Finite-horizon conjecture checks are never presented as universal proofs, and full quantum attention remains hardware-limited by classical state preparation.",
         ],
       },
     ],
-    links: [],
+    links: [
+      { label: "GitHub Repository (v1.0.1)", href: "https://github.com/kartar-sachmeet/ExperimentEML" },
+      { label: "Zenodo DOI (10.5281/zenodo.24827580)", href: "https://doi.org/10.5281/zenodo.24827580" },
+      { label: "Live EML Atlas", href: "https://eml-atlas.exe.xyz" },
+    ],
   },
   {
     slug: "chip-design",
@@ -212,5 +214,190 @@ export const labs = [
       },
     ],
     links: [],
+  },
+];
+
+// Executive 4-tab structure for the interactive homepage Labs showcase.
+// EML sits first and selected by default; every block carries one executive
+// sentence, one verified metric, and a bespoke Three.js formation mode.
+export const labTabs = [
+  {
+    id: "eml",
+    label: "EML Platform",
+    kicker: "One operator from formal proof to silicon",
+    headline: "Verified mathematical discovery compiled into production kernels.",
+    executiveSummary:
+      "Built on a single binary operator, our discovery engine proves results in 256 bit Arb intervals and Lean 4 before emitting C99, Verilog, Stim, and OpenQASM 3.",
+    defaultScene: "substrate",
+    href: "/labs/eml/",
+    externalLinks: [
+      { label: "GitHub v1.0.1", href: "https://github.com/kartar-sachmeet/ExperimentEML" },
+      { label: "Zenodo DOI", href: "https://doi.org/10.5281/zenodo.24827580" },
+      { label: "Live Atlas", href: "https://eml-atlas.exe.xyz" },
+    ],
+    blocks: [
+      {
+        id: "substrate",
+        scene: "substrate",
+        tag: "PROVED LEAN 4",
+        title: "Single operator atlas and formal corpus",
+        metric: "3,853 Lean theorems · 0 sorry",
+        sentence:
+          "Over 44.2M expression trees distilled into 7,961 certified identities and a machine checked Lean 4 library with zero custom axioms.",
+      },
+      {
+        id: "certify",
+        scene: "certify",
+        tag: "CERTIFIED ARB 256B",
+        title: "Continuous interval verifier for ML kernels",
+        metric: "8 ML & QSVT kernels certified",
+        sentence:
+          "DualArb interval proofs guarantee exact worst case error across entire real intervals, catching hidden poles and emitting C99 and Triton code.",
+      },
+      {
+        id: "bilinear",
+        scene: "bilinear",
+        tag: "CERTIFIED ARB 256B",
+        title: "Fast bilinear kernels for FPGA and FHE",
+        metric: "11 depth 1 kernels · up to 67% fewer mults",
+        sentence:
+          "Exact algebraic reductions cut DSP48 multipliers and ZK R1CS constraints across Clifford algebra, dual quaternions, complex matrices, and symmetric tensors.",
+      },
+      {
+        id: "integrators",
+        scene: "integrators",
+        tag: "CERTIFIED ARB 256B",
+        title: "Symplectic and quantum Trotter integrators",
+        metric: "8.84x lower TFIM error · 100% HMC accept",
+        sentence:
+          "Drop in 4th and 6th order splitting schemes outperform standard Suzuki, Yoshida, and PEFRL baselines at equal force and gate budgets.",
+      },
+      {
+        id: "qec",
+        scene: "qec",
+        tag: "STIM & PYMATCHING",
+        title: "Dropout aware 105 qubit surface code QEC",
+        metric: "12x to 34x lower logical error",
+        sentence:
+          "Automated hook error auditing and orthogonal stabilizer scheduling preserve code distance across 17 to 105 qubit grids, including dead qubit dropouts.",
+      },
+      {
+        id: "quantum",
+        scene: "quantum",
+        tag: "CERTIFIED ARB 256B",
+        title: "Shallow exact quantum speedups and QSVT",
+        metric: "9 certified speedups · 3 CZ at 2.0x",
+        sentence:
+          "Exact zero error quantum query circuits and an ancilla free Bell attention kernel compile to native hardware depths runnable on cloud QPUs today.",
+      },
+    ],
+  },
+  {
+    id: "chips",
+    label: "Silicon & Chips",
+    kicker: "GF180 layouts signed off locally",
+    headline: "Fixed function silicon that computes without memory bottlenecks.",
+    executiveSummary:
+      "Two complete GF180 Tiny Tapeout chip layouts translate mathematical operators and ternary neural weights directly into standard cell logic.",
+    defaultScene: "chips",
+    href: "/labs/chip-design/",
+    externalLinks: [],
+    blocks: [
+      {
+        id: "eml-cim",
+        scene: "chips",
+        tag: "LOCAL SIGNOFF",
+        title: "EML compute in memory unit",
+        metric: "20 MHz · 0 DRC / LVS violations",
+        sentence:
+          "A 16 word bfloat16 array evaluates elementary functions in place through lookup table logic with no multiplier and 99% exact rounding.",
+      },
+      {
+        id: "hardwired-mnist",
+        scene: "bilinear",
+        tag: "LOCAL SIGNOFF",
+        title: "Hardwired ternary digit classifier",
+        metric: "13,184 weights · 8,897 cells",
+        sentence:
+          "Every neural network weight compiles directly into fixed GF180 logic gates at 15 MHz, eliminating weight memory access altogether.",
+      },
+      {
+        id: "eml-simt",
+        scene: "substrate",
+        tag: "FPGA RTL",
+        title: "Complex EML SIMT warp processor",
+        metric: "24 bit significand · bit exact RTL",
+        sentence:
+          "Our next warp architecture executes complex principal branch EML chains natively in RTL, targeting FPGA prototyping ahead of silicon.",
+      },
+    ],
+  },
+  {
+    id: "safety",
+    label: "AI Safety",
+    kicker: "Mechanistic interpretability at inference time",
+    headline: "Watching model internals to catch backdoors before output.",
+    executiveSummary:
+      "MODX monitors sparse autoencoder features inside Llama 3.1 8B during live inference to flag anomalous trajectories that output filters miss.",
+    defaultScene: "safety",
+    href: "/labs/modx/",
+    externalLinks: [
+      { label: "Paper (PDF)", href: "https://pys8vc40ox3z7qxp.public.blob.vercel-storage.com/files/b760016ee63a53bb-e8d80bd3-e361-44c2-a523-ca9801c07f33-modx-paper.pdf" },
+      { label: "GitHub", href: "https://github.com/ba11b0y/modx" },
+    ],
+    blocks: [
+      {
+        id: "sae-monitor",
+        scene: "safety",
+        tag: "APART SPRINT",
+        title: "Sparse autoencoder feature quarantine",
+        metric: "20.7% baseline → 32.0% backdoored",
+        sentence:
+          "Live monitoring of quarantined internal features yields a statistically significant alert lift against hidden backdoor triggers.",
+      },
+      {
+        id: "traceable-defense",
+        scene: "certify",
+        tag: "INTERPRETABLE",
+        title: "Auditable feature level defense trace",
+        metric: "Llama 3.1 8B · real time",
+        sentence:
+          "Every alert exposes the exact internal features that fired, turning opaque supply chain attacks into inspectable runtime signals.",
+      },
+    ],
+  },
+  {
+    id: "math",
+    label: "Frontier Math",
+    kicker: "Cryptography and fluid dynamics in Lean 4",
+    headline: "Exact structural experiments on open mathematical problems.",
+    executiveSummary:
+      "We test concrete algebraic symmetries on secp256k1 and formalize geometric algebra Navier Stokes operators in Lean, recording exact boundaries.",
+    defaultScene: "math",
+    href: "/labs/discrete-log/",
+    externalLinks: [
+      { label: "Discrete Log", href: "/labs/discrete-log/" },
+      { label: "Navier Stokes", href: "/labs/navier-stokes/" },
+    ],
+    blocks: [
+      {
+        id: "secp256k1",
+        scene: "math",
+        tag: "EXACT BENCHMARK",
+        title: "Sixfold orbit symmetry on secp256k1",
+        metric: "2.05x to 2.48x fewer additions",
+        sentence:
+          "Normalizing random walks by elliptic curve symmetry cuts constant factor group operations on toy curves while proving rational squaring impossible.",
+      },
+      {
+        id: "navier-stokes",
+        scene: "integrators",
+        tag: "LEAN 4 FORMAL",
+        title: "Navier Stokes in Euclidean Clifford algebra",
+        metric: "Operator equivalence proved",
+        sentence:
+          "Formalizing candidate blowup steps in Mathlib proves momentum equivalence and rules out concrete shrinking cutoff residuals with curl obstructions.",
+      },
+    ],
   },
 ];
