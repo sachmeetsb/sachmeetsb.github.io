@@ -31,7 +31,13 @@ export default function Footer() {
             <a className="inline-flex min-h-11 items-center text-saffron-core" href="https://www.linkedin.com/company/kartar-ai/" target="_blank" rel="noopener noreferrer">Kartar on LinkedIn ↗</a>
           </div>
         </div>
-        <a href="#hero" aria-label="Kartar AI — back to top" className="footer-wordmark block border-t border-white/10 pt-10 pb-8 font-display font-extrabold leading-none text-white whitespace-nowrap" style={{fontSize:'clamp(60px, 18vw, 250px)',letterSpacing:'-0.06em'}}>kartar<span className="autonomous-gradient">AI</span></a>
+        <a href="#hero" aria-label="Kartar AI Labs — back to top" className="footer-wordmark flex items-baseline border-t border-white/10 pt-10 pb-8 font-display font-extrabold leading-none text-white whitespace-nowrap">
+          <span>kartar<span className="autonomous-gradient">AI</span>Labs</span>
+          {/* Points forward, as the quote says, running out to the screen's edge. */}
+          <svg className="footer-wordmark-arrow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <polygon points="0,0 100,50 0,100" fill="currentColor" />
+          </svg>
+        </a>
         <p className="border-t border-white/10 pt-7 text-[13px] text-white/60">© {new Date().getFullYear()} Kartar AI Labs.</p>
       </div>
     </footer>

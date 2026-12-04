@@ -129,3 +129,11 @@ test('hero trust bar names outcome agents and adds research to what we build',()
   assert.match(hero,/value: "Outcome agents for all business sizes"/);
   assert.match(hero,/label: "What we build", value: "Research \+ Services \+ Products"/);
 });
+
+test('footer wordmark reads kartarAILabs with a forward arrow to the screen edge',()=>{
+  const footer=read('src/components/Footer.jsx');
+  assert.match(footer,/kartar<span className="autonomous-gradient">AI<\/span>Labs<\/span>/);
+  assert.match(footer,/<svg className="footer-wordmark-arrow"[\s\S]*points="0,0 100,50 0,100"/);
+  const css=read('src/index.css');
+  assert.match(css,/\.footer-wordmark-arrow \{[^}]*height: 1cap;[^}]*margin-right: calc\(\(100% - 100vw\) \/ 2\);/);
+});

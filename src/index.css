@@ -184,3 +184,21 @@ html.hide-cursor * {
     animation: none;
   }
 }
+
+/* Footer wordmark: "kartarAILabs" is about 5.6em wide, so 1/7.2 of the
+   screen leaves room for at least a short forward arrow on any width. */
+.footer-wordmark {
+  font-size: clamp(40px, calc((100vw - 64px) / 7.2), 190px);
+  letter-spacing: -0.06em;
+}
+
+/* As tall as the capital L, running from the wordmark to the screen's right
+   edge: the negative margin is the gap between the container and the viewport. */
+.footer-wordmark-arrow {
+  flex: 1 1 auto;
+  min-width: 0.6em;
+  height: 0.745em;
+  height: 1cap;
+  margin-left: 0.12em;
+  margin-right: calc((100% - 100vw) / 2);
+}
