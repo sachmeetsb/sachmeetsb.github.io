@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Discrete log | Kartar Labs</title>
-  <meta name="description" content="Which operations on an elliptic curve keep information about the secret scalar k in Q = [k]G? Exact experiments on secp256k1 and toy curves, with every speed-up measured against its full cost." />
+  <meta name="description" content="Which patterns in elliptic-curve arithmetic reflect a genuine mathematical shortcut? Tests on small curves and an argument about maps of the curve identified where promising patterns stop applying." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://kartar.ai/labs/discrete-log/" />
   <link rel="icon" type="image/png" href="/kartar-logo-mark.png" />
@@ -14,14 +14,14 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Kartar AI Labs" />
   <meta property="og:title" content="Discrete log | Kartar Labs" />
-  <meta property="og:description" content="Which operations on an elliptic curve keep information about the secret scalar k in Q = [k]G? Exact experiments on secp256k1 and toy curves, with every speed-up measured against its full cost." />
+  <meta property="og:description" content="Which patterns in elliptic-curve arithmetic reflect a genuine mathematical shortcut? Tests on small curves and an argument about maps of the curve identified where promising patterns stop applying." />
   <meta property="og:image" content="https://kartar.ai/og-image.png" />
   <meta property="og:url" content="https://kartar.ai/labs/discrete-log/" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Discrete log | Kartar Labs" />
-  <meta name="twitter:description" content="Which operations on an elliptic curve keep information about the secret scalar k in Q = [k]G? Exact experiments on secp256k1 and toy curves, with every speed-up measured against its full cost." />
+  <meta name="twitter:description" content="Which patterns in elliptic-curve arithmetic reflect a genuine mathematical shortcut? Tests on small curves and an argument about maps of the curve identified where promising patterns stop applying." />
   <meta name="twitter:image" content="https://kartar.ai/og-image.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ScholarlyArticle","headline":"Discrete logarithms on secp256k1","url":"https://kartar.ai/labs/discrete-log/","abstract":"Which operations on an elliptic curve keep information about the secret scalar k in Q = [k]G? Exact experiments on secp256k1 and toy curves, with every speed-up measured against its full cost.","about":"Mathematics · Cryptography","author":{"@type":"Organization","name":"Kartar AI Labs","url":"https://kartar.ai/"},"publisher":{"@type":"Organization","name":"Kartar AI Labs","url":"https://kartar.ai/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ScholarlyArticle","headline":"Discrete logarithms on secp256k1","url":"https://kartar.ai/labs/discrete-log/","abstract":"Which patterns in elliptic-curve arithmetic reflect a genuine mathematical shortcut? Tests on small curves and an argument about maps of the curve identified where promising patterns stop applying.","about":"Mathematics · Cryptography","author":{"@type":"Organization","name":"Kartar AI Labs","url":"https://kartar.ai/"},"publisher":{"@type":"Organization","name":"Kartar AI Labs","url":"https://kartar.ai/"}}</script>
   <style>:root{--void:#140d27;--saffron:#ff8e4f;--saffron-light:#ffa974}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--void);color:#fff;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
@@ -77,19 +77,16 @@ figure.lab figcaption{color:#b6b0c5;font-size:14px;margin-top:10px}
       <span class="tag">Mathematics · Cryptography · Research notes and toy-scale experiments</span>
       <h1>Discrete logarithms on secp256k1</h1>
 
-      <p class="desc">Which operations on an elliptic curve keep information about the secret scalar k in Q = [k]G? Exact experiments on secp256k1 and toy curves, with every speed-up measured against its full cost.</p>
+      <p class="desc">Which patterns in elliptic-curve arithmetic reflect a genuine mathematical shortcut? Tests on small curves and an argument about maps of the curve identified where promising patterns stop applying.</p>
 
 
-      <h2>The question</h2>
-      <p>Recovering k from Q = [k]G on secp256k1 is the discrete logarithm problem that protects Bitcoin keys. The best known generic attacks need about √n group operations. We tested which geometric and algebraic structures on the curve could prune that search, and measured each idea against the cost it adds.</p>
+      <h2>Why the distinction matters</h2>
+      <p>Elliptic-curve cryptography relies on a gap between computing a point from a number and inferring the number from the point. Apparent patterns can arise because an experiment starts with labelled examples or leaves preparatory work out of its cost. We used small finite examples where each claim could be checked against the full answer.</p>
 
 
-      <h2>What the experiments found</h2>
-
-      <table class="facts"><tbody><tr><th scope="row">Orbit symmetry</th><td>secp256k1's sixfold symmetry represents 384 candidate points with 64 keys. Normalising by orbit cut random-walk additions by 2.05× to 2.48× on three toy curves, a constant factor.</td></tr><tr><th scope="row">Exact local pruning</th><td>Near the identity, the curve's order-three symmetry and negation leave only every sixth term of the local integral. Through degree 59 this visits 10 of 60 coefficient slots and returns identical field elements.</td></tr><tr><th scope="row">Inverse search trees</th><td>Quotient lookups accepted the correct branch for all 22,029 targets on toy groups up to order 16,693.</td></tr><tr><th scope="row">A negative result</th><td>No rational self-map of the curve can compute scalar squaring, [k]G ↦ [k²]G, even on the three inputs G, 2G and 3G.</td></tr><tr><th scope="row">Pruning audit</th><td>A parent node that misses the leaf table cannot safely be discarded: on the largest toy group a single target is a counterexample for all four filters tested.</td></tr></tbody></table>
-
-      <h2>What it is not</h2>
-      <p>No experiment improves the full-range square-root exponent, and nothing here recovers a real private key. Speed-ups are constant factors on toy curves, reported as operation counts unless timings are stated.</p>
+      <h2>A limit on one proposed map</h2>
+      <p>We asked whether squaring the scalar behind a point could be expressed by a rational self-map of the algebraic curve. Such a map has structural constraints that contradict what scalar squaring would require. The argument applies to maps of the algebraic curve. A rule defined only on a finite collection of points has different assumptions.</p>
+      <p>The small-curve experiments exposed the cost of several candidate shortcuts and produced counterexamples to proposed filters. A faster method for the full-range secp256k1 discrete logarithm remains open.</p>
 
       <div class="cta">
 

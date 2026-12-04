@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MODX | Kartar Labs</title>
-  <meta name="description" content="A co-authored AI safety project that watches a model's internal features while it runs, using sparse autoencoders on Llama 3.1 8B to flag backdoor-like behaviour in real time." />
+  <meta name="description" content="Can an operator spot suspicious behaviour inside a running language model? In this co-authored sprint project, an internal-feature monitor flagged activity more often in a backdoored Llama 3.1 8B model than in the baseline." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://kartar.ai/labs/modx/" />
   <link rel="icon" type="image/png" href="/kartar-logo-mark.png" />
@@ -14,14 +14,14 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Kartar AI Labs" />
   <meta property="og:title" content="MODX | Kartar Labs" />
-  <meta property="og:description" content="A co-authored AI safety project that watches a model's internal features while it runs, using sparse autoencoders on Llama 3.1 8B to flag backdoor-like behaviour in real time." />
+  <meta property="og:description" content="Can an operator spot suspicious behaviour inside a running language model? In this co-authored sprint project, an internal-feature monitor flagged activity more often in a backdoored Llama 3.1 8B model than in the baseline." />
   <meta property="og:image" content="https://kartar.ai/og-image.png" />
   <meta property="og:url" content="https://kartar.ai/labs/modx/" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="MODX | Kartar Labs" />
-  <meta name="twitter:description" content="A co-authored AI safety project that watches a model's internal features while it runs, using sparse autoencoders on Llama 3.1 8B to flag backdoor-like behaviour in real time." />
+  <meta name="twitter:description" content="Can an operator spot suspicious behaviour inside a running language model? In this co-authored sprint project, an internal-feature monitor flagged activity more often in a backdoored Llama 3.1 8B model than in the baseline." />
   <meta name="twitter:image" content="https://kartar.ai/og-image.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ScholarlyArticle","headline":"MODX: inference-time detection of anomalous behaviour using sparse autoencoders","url":"https://kartar.ai/labs/modx/","abstract":"A co-authored AI safety project that watches a model's internal features while it runs, using sparse autoencoders on Llama 3.1 8B to flag backdoor-like behaviour in real time.","about":"AI safety · Interpretability","author":[{"@type":"Person","name":"Nipun Katyal"},{"@type":"Person","name":"Rahul Tiwari"},{"@type":"Person","name":"Sachmeet Singh Bhatia"},{"@type":"Person","name":"Bhuvesh Gupta"}],"publisher":{"@type":"Organization","name":"Kartar AI Labs","url":"https://kartar.ai/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ScholarlyArticle","headline":"MODX: inference-time detection of anomalous behaviour using sparse autoencoders","url":"https://kartar.ai/labs/modx/","abstract":"Can an operator spot suspicious behaviour inside a running language model? In this co-authored sprint project, an internal-feature monitor flagged activity more often in a backdoored Llama 3.1 8B model than in the baseline.","about":"AI safety · Interpretability","author":[{"@type":"Person","name":"Nipun Katyal"},{"@type":"Person","name":"Rahul Tiwari"},{"@type":"Person","name":"Sachmeet Singh Bhatia"},{"@type":"Person","name":"Bhuvesh Gupta"}],"publisher":{"@type":"Organization","name":"Kartar AI Labs","url":"https://kartar.ai/"}}</script>
   <style>:root{--void:#140d27;--saffron:#ff8e4f;--saffron-light:#ffa974}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--void);color:#fff;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
@@ -77,7 +77,7 @@ figure.lab figcaption{color:#b6b0c5;font-size:14px;margin-top:10px}
       <span class="tag">AI safety · Interpretability · Apart Research sprint paper, November 2025</span>
       <h1>MODX: inference-time detection of anomalous behaviour using sparse autoencoders</h1>
       <p class="byline">Nipun Katyal, Rahul Tiwari, Sachmeet Singh Bhatia, Bhuvesh Gupta</p>
-      <p class="desc">A co-authored AI safety project that watches a model's internal features while it runs, using sparse autoencoders on Llama 3.1 8B to flag backdoor-like behaviour in real time.</p>
+      <p class="desc">Can an operator spot suspicious behaviour inside a running language model? In this co-authored sprint project, an internal-feature monitor flagged activity more often in a backdoored Llama 3.1 8B model than in the baseline.</p>
 
 
       <h2>The problem</h2>
@@ -89,7 +89,7 @@ figure.lab figcaption{color:#b6b0c5;font-size:14px;margin-top:10px}
 
 
       <h2>Result</h2>
-      <p>The paper reports this difference as statistically significant, and argues that interpretability can serve as a live defence layer against supply-chain attacks.</p>
+      <p>The 11.3 percentage-point gap measures how often the monitor raised a flag. An operator still needs to know how often a flag corresponds to harmful behaviour and how many cases the monitor misses. Those are separate measurements.</p>
       <table class="facts"><tbody><tr><th scope="row">Quarantine flag rate, baseline model</th><td>20.7%</td></tr><tr><th scope="row">Quarantine flag rate, backdoored model</th><td>32.0%</td></tr></tbody></table>
 
       <h2>Context</h2>

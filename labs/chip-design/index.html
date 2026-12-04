@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Chip design | Kartar Labs</title>
-  <meta name="description" content="Two GF180 chip layouts: an EML compute-in-memory unit that runs eml programs in place, and a digit classifier whose 13,184 neural-network weights are fixed logic gates rather than memory." />
+  <meta name="description" content="How much work can a chip do with its arithmetic or model built directly into the circuit? We routed two GF180 layouts, one for mathematical expressions and one for recognising handwritten digits. Both have passed local design checks." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://kartar.ai/labs/chip-design/" />
   <link rel="icon" type="image/png" href="/kartar-logo-mark.png" />
@@ -14,14 +14,14 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Kartar AI Labs" />
   <meta property="og:title" content="Chip design | Kartar Labs" />
-  <meta property="og:description" content="Two GF180 chip layouts: an EML compute-in-memory unit that runs eml programs in place, and a digit classifier whose 13,184 neural-network weights are fixed logic gates rather than memory." />
+  <meta property="og:description" content="How much work can a chip do with its arithmetic or model built directly into the circuit? We routed two GF180 layouts, one for mathematical expressions and one for recognising handwritten digits. Both have passed local design checks." />
   <meta property="og:image" content="https://kartar.ai/og-image.png" />
   <meta property="og:url" content="https://kartar.ai/labs/chip-design/" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Chip design | Kartar Labs" />
-  <meta name="twitter:description" content="Two GF180 chip layouts: an EML compute-in-memory unit that runs eml programs in place, and a digit classifier whose 13,184 neural-network weights are fixed logic gates rather than memory." />
+  <meta name="twitter:description" content="How much work can a chip do with its arithmetic or model built directly into the circuit? We routed two GF180 layouts, one for mathematical expressions and one for recognising handwritten digits. Both have passed local design checks." />
   <meta name="twitter:image" content="https://kartar.ai/og-image.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ScholarlyArticle","headline":"Chip design experiments","url":"https://kartar.ai/labs/chip-design/","abstract":"Two GF180 chip layouts: an EML compute-in-memory unit that runs eml programs in place, and a digit classifier whose 13,184 neural-network weights are fixed logic gates rather than memory.","about":"Hardware · Silicon","author":{"@type":"Organization","name":"Kartar AI Labs","url":"https://kartar.ai/"},"publisher":{"@type":"Organization","name":"Kartar AI Labs","url":"https://kartar.ai/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ScholarlyArticle","headline":"Chip design experiments","url":"https://kartar.ai/labs/chip-design/","abstract":"How much work can a chip do with its arithmetic or model built directly into the circuit? We routed two GF180 layouts, one for mathematical expressions and one for recognising handwritten digits. Both have passed local design checks.","about":"Hardware · Silicon","author":{"@type":"Organization","name":"Kartar AI Labs","url":"https://kartar.ai/"},"publisher":{"@type":"Organization","name":"Kartar AI Labs","url":"https://kartar.ai/"}}</script>
   <style>:root{--void:#140d27;--saffron:#ff8e4f;--saffron-light:#ffa974}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--void);color:#fff;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
@@ -77,23 +77,23 @@ figure.lab figcaption{color:#b6b0c5;font-size:14px;margin-top:10px}
       <span class="tag">Hardware · Silicon · Layouts signed off locally</span>
       <h1>Chip design experiments</h1>
 
-      <p class="desc">Two GF180 chip layouts: an EML compute-in-memory unit that runs eml programs in place, and a digit classifier whose 13,184 neural-network weights are fixed logic gates rather than memory.</p>
+      <p class="desc">How much work can a chip do with its arithmetic or model built directly into the circuit? We routed two GF180 layouts, one for mathematical expressions and one for recognising handwritten digits. Both have passed local design checks.</p>
       <figure class="lab"><img src="/labs/hardwired-mnist-layout.webp" alt="Routed GF180 layout of the hardwired MNIST classifier, showing dense standard-cell placement across a 3 by 4 Tiny Tapeout tile." loading="lazy" /><figcaption>Routed layout of the hardwired MNIST classifier (tt_um_kartar_hardwired_mnist).</figcaption></figure>
 
       <h2>EML compute-in-memory unit</h2>
-      <p>A 16-word bfloat16 memory whose one operation runs in place: mem[d] ← eml(mem[a], mem[b]). Word 0 is fixed at 1.0, so the chip evaluates any elementary function as a short list of (d, a, b) steps. exp and ln are lookup tables built into the logic. There is no multiplier and no iterative algorithm.</p>
+      <p>Can a small memory execute mathematical programs where their inputs already live? Our design reads two of its 16 words, computes exp(a) − ln(b) and writes the result back. Lookup tables implement the two functions. Each step rounds to bfloat16 precision, so checking a whole program matters even when its individual operations are accurate.</p>
       <table class="facts"><tbody><tr><th scope="row">Process</th><td>GF180, Tiny Tapeout 2×2 tile, 711.20 × 325.36 µm die</td></tr><tr><th scope="row">Clock</th><td>20 MHz; setup and hold passed at all nine corners (worst setup slack 3.50 ns)</td></tr><tr><th scope="row">Signoff</th><td>Zero DRC, LVS, antenna, slew, capacitance and fanout violations; all 12 local Tiny Tapeout prechecks passed</td></tr><tr><th scope="row">Accuracy</th><td>exp and ln alone are within 1 ulp of correctly rounded bfloat16 for every input, and exact for over 99%</td></tr></tbody></table>
 
       <h2>Hardwired MNIST classifier</h2>
-      <p>A ternary-weight, binary-activation digit classifier shaped for hardwiring. Inputs are a 14 × 14 binarised image (196 bits) and every weight is −1, 0 or +1, so a neuron reduces to counting its +1 and −1 inputs and comparing. The 64 hidden neurons and 10 outputs become fixed logic: 13,184 weights with no weight memory at all. The exported integer model is the golden reference the silicon must match.</p>
+      <p>Can a device recognise a handwritten digit without fetching thousands of model weights? We encoded the trained classifier into fixed logic. Changing the model would require a new implementation. Inputs are a 14 × 14 binarised image (196 bits) and every weight is −1, 0 or +1, so a neuron reduces to counting its +1 and −1 inputs and comparing. The 64 hidden neurons and 10 outputs become fixed logic: 13,184 weights with no weight memory at all. The exported integer model is the golden reference the silicon must match.</p>
       <table class="facts"><tbody><tr><th scope="row">Process</th><td>GF180, Tiny Tapeout 3×4 tiles, 1075.76 × 736.96 µm die</td></tr><tr><th scope="row">Clock</th><td>15 MHz; setup and hold passed at all nine corners (worst setup slack 9.19 ns)</td></tr><tr><th scope="row">Size</th><td>8,897 standard cells after synthesis</td></tr><tr><th scope="row">Signoff</th><td>Zero DRC, LVS, antenna, slew, capacitance and fanout violations; powered netlist passed the pin-level regression</td></tr></tbody></table>
 
-      <h2>Next: EML-SIMT</h2>
-      <p>Measuring the EML experiment's real circuits showed that they need complex principal Log, mostly run as chains, and need about 24-bit significands; bfloat16 drifts by up to 10% on a transformer block. The next design is a GPU-style processor whose only arithmetic is a complex eml unit, with threads grouped into warps. The first lane is in RTL, bit-exact with its model, and is targeted at an FPGA prototype before silicon.</p>
+      <h2>A processor lane for complex arithmetic</h2>
+      <p>Measuring the EML experiment's real circuits showed that they need complex principal Log, mostly run as chains, and need about 24-bit significands; bfloat16 drifts by up to 10% on a transformer block. The next design is a GPU-style processor whose only arithmetic is a complex eml unit, with threads grouped into warps. One hardware lane matched its software model on 161,458 simulated operand sets, with a latency of 49 cycles. The next engineering test is sustained throughput and power on a board.</p>
 
 
-      <h2>What it is not</h2>
-      <p>Both layouts passed local signoff and prechecks. Neither has been fabricated or measured on silicon yet.</p>
+      <h2>What remains open</h2>
+      <p>The two layouts have local signoff and simulation records. Fabrication and physical measurements remain future milestones.</p>
 
       <div class="cta">
 

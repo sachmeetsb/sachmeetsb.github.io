@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Navier–Stokes in Lean | Kartar Labs</title>
-  <meta name="description" content="We are writing the Navier–Stokes momentum equation in Mathlib's Euclidean Clifford algebra and checking each step of a candidate blow-up argument in Lean, recording exactly where the argument stops." />
+  <meta name="description" content="Can a smooth, finite-energy fluid flow become singular in finite time? We used the Lean proof assistant to check a proposed geometric argument. It pinpoints why a candidate flow fails and which mathematical steps remain open." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://kartar.ai/labs/navier-stokes/" />
   <link rel="icon" type="image/png" href="/kartar-logo-mark.png" />
@@ -14,14 +14,14 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Kartar AI Labs" />
   <meta property="og:title" content="Navier–Stokes in Lean | Kartar Labs" />
-  <meta property="og:description" content="We are writing the Navier–Stokes momentum equation in Mathlib's Euclidean Clifford algebra and checking each step of a candidate blow-up argument in Lean, recording exactly where the argument stops." />
+  <meta property="og:description" content="Can a smooth, finite-energy fluid flow become singular in finite time? We used the Lean proof assistant to check a proposed geometric argument. It pinpoints why a candidate flow fails and which mathematical steps remain open." />
   <meta property="og:image" content="https://kartar.ai/og-image.png" />
   <meta property="og:url" content="https://kartar.ai/labs/navier-stokes/" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Navier–Stokes in Lean | Kartar Labs" />
-  <meta name="twitter:description" content="We are writing the Navier–Stokes momentum equation in Mathlib's Euclidean Clifford algebra and checking each step of a candidate blow-up argument in Lean, recording exactly where the argument stops." />
+  <meta name="twitter:description" content="Can a smooth, finite-energy fluid flow become singular in finite time? We used the Lean proof assistant to check a proposed geometric argument. It pinpoints why a candidate flow fails and which mathematical steps remain open." />
   <meta name="twitter:image" content="https://kartar.ai/og-image.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ScholarlyArticle","headline":"Navier–Stokes in geometric algebra, checked in Lean","url":"https://kartar.ai/labs/navier-stokes/","abstract":"We are writing the Navier–Stokes momentum equation in Mathlib's Euclidean Clifford algebra and checking each step of a candidate blow-up argument in Lean, recording exactly where the argument stops.","about":"Mathematics · Formal verification","author":{"@type":"Organization","name":"Kartar AI Labs","url":"https://kartar.ai/"},"publisher":{"@type":"Organization","name":"Kartar AI Labs","url":"https://kartar.ai/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ScholarlyArticle","headline":"Navier–Stokes in geometric algebra, checked in Lean","url":"https://kartar.ai/labs/navier-stokes/","abstract":"Can a smooth, finite-energy fluid flow become singular in finite time? We used the Lean proof assistant to check a proposed geometric argument. It pinpoints why a candidate flow fails and which mathematical steps remain open.","about":"Mathematics · Formal verification","author":{"@type":"Organization","name":"Kartar AI Labs","url":"https://kartar.ai/"},"publisher":{"@type":"Organization","name":"Kartar AI Labs","url":"https://kartar.ai/"}}</script>
   <style>:root{--void:#140d27;--saffron:#ff8e4f;--saffron-light:#ffa974}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--void);color:#fff;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
@@ -77,19 +77,19 @@ figure.lab figcaption{color:#b6b0c5;font-size:14px;margin-top:10px}
       <span class="tag">Mathematics · Formal verification · Formalisation in progress</span>
       <h1>Navier–Stokes in geometric algebra, checked in Lean</h1>
 
-      <p class="desc">We are writing the Navier–Stokes momentum equation in Mathlib's Euclidean Clifford algebra and checking each step of a candidate blow-up argument in Lean, recording exactly where the argument stops.</p>
+      <p class="desc">Can a smooth, finite-energy fluid flow become singular in finite time? We used the Lean proof assistant to check a proposed geometric argument. It pinpoints why a candidate flow fails and which mathematical steps remain open.</p>
 
 
       <h2>What is formalised</h2>
-      <p>The project formalises the first-order operator identities the argument relies on, proves that the geometric-algebra and classical momentum equations are equivalent, and gives an explicit spatially affine blow-up example. A localised wave built from a bivector potential has exact incompressibility, compact support and a quantitative cutoff-error bound.</p>
+      <p>A singularity would mean the equations lose smoothness even when the flow starts smoothly. To test a proposed mechanism, the project formalises the first-order operator identities the argument relies on, proves that the geometric-algebra and classical momentum equations are equivalent, and gives an explicit spatially affine blow-up example. A localised wave built from a bivector potential has exact incompressibility, compact support and a quantitative cutoff-error bound.</p>
 
 
       <h2>What we have ruled out</h2>
       <p>A concrete shrinking-cutoff candidate fails: its residual has a strictly positive curl component that pressure cannot cancel. Each later step (coupled stress, wave realisation, background coupling) is written up with the gap it leaves.</p>
 
 
-      <h2>What it is not</h2>
-      <p>This does not prove finite-time singularity formation for finite-energy Navier–Stokes data. The affine example has infinite energy, and time evolution of the localised waves is still open.</p>
+      <h2>What remains open</h2>
+      <p>The explicit affine example has infinite energy. Establishing how localised waves evolve while satisfying the full fluid equation and finite-energy conditions remains an open part of the argument.</p>
 
       <div class="cta">
 
