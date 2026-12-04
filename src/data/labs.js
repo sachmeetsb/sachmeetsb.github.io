@@ -13,42 +13,75 @@ export const labs = [
     area: "Mathematics · Machine learning",
     status: "Active research",
     summary:
-      "Every elementary function can be built from one binary operation, eml(a, b) = exp(a) − Log(b), and the constant 1. We index those expression trees with Gödel numbers, search them, prove results about them in Lean, and train models that write them.",
+      "Can a computer discover a better way to do a calculation? We search for formulas, check them and run the resulting code. Our next materials test asks whether one of these methods can simulate moving atoms with fewer force calculations.",
     sections: [
       {
-        heading: "The question",
+        heading: "A language for searching mathematics",
         paragraphs: [
-          "Odrzywołek (2026) showed that eml(a, b) = exp(a) − Log(b), together with the constant 1, generates every elementary function. For example, eml(x, 1) is exp(x), because Log(1) = 0. We asked how far a mathematical language built on this single operator can go, and whether a model that speaks it can find new mathematics.",
-          "Each tree gets a deterministic, decodable Gödel integer ID. A registry can store it, a search can reuse it, and a verifier can rebuild the exact expression that a claim is about.",
+          "Odrzywołek showed how to construct elementary functions from the constant 1 and a single operation, eml(a, b) = exp(a) − Log(b). For example, eml(x, 1) gives exp(x). Writing a formula as a tree of these operations gives a search program something concrete to propose, compare and check.",
         ],
       },
       {
-        heading: "What the experiments found",
+        heading: "Experiments 1–5 · Representing and finding formulas",
         facts: [
-          ["Exhaustive sweeps", "3,873 trees to depth four formed 3,540 numerical classes; reusing subtree evaluations reached 261,876 classes at depth six."],
-          ["Minimal constructions", "x + 1 needs exactly 13 operations: no tree with 12 or fewer exists, and Lean checks the 13-operation construction."],
-          ["Laws of the operator", "Through six internal nodes over {1, x, y}, 6,809 identities follow from 116 rules (66 with schemas). About 99% of rules say that exp and Log cancel modulo 2πi."],
-          ["Constants as fixed points", "Ω = W(1), ln 2, 1/2, the golden ratio and √2 are fixed points of small self-similar trees. Lean proves each fixed-point equation."],
-          ["Riemann hypothesis as a program", "A fixed-size EML program computes Lagarias's quantity L_n exactly for every n ≥ 1. Lean proves that \"every L_n ≥ 0\" is equivalent to Lagarias's criterion for RH."],
-          ["A math dictionary as one circuit", "678 of 2,230 Fungrim equalities compile to EML circuits. Sharing subtrees reduces 27,910 separate gates to 5,014."],
-          ["Transformers in EML", "A whole transformer block compiles to 1,967 eml gates and matches float64 to 3e-16."],
-          ["Language model", "A four-token decoder trained on trees of size ≤ 6 solves 92% of unseen size-7 functions within 10,000 candidates, and 74% of size-8 functions after two generate-verify-retrain rounds."],
+          ["1 · Represent an expression", "How can a model read a formula without losing its structure? We built a tree evaluator and an encoder that turns a tree into a vector of 256 numbers. The original tree remains available for checking the model’s answer."],
+          ["2 · Catalogue small trees", "How many small formulas behave differently? We evaluated 3,873 trees in a bounded search. They formed 3,540 groups on the test inputs and reproduced 11 of 14 reference functions. Other inputs can distinguish formulas that agreed in this test."],
+          ["3 · Give each tree an address", "Can another program reconstruct exactly what we tested? We stored 3,540 representatives with integer IDs that decode back into their trees. This makes a result reusable even when the formula has no familiar name."],
+          ["4 · Reach deeper formulas", "Larger trees repeatedly contain the same smaller formulas. Reusing those calculations let the depth-six search distinguish 261,876 numerical classes and recover expressions including x − 1."],
+          ["5 · Work backwards from values", "Given a function’s outputs, can we recover a formula that produces them? We recovered a known depth-four target. Tests also exposed where integer storage for the tree IDs overflows as formulas grow."],
         ],
       },
       {
-        heading: "How we grade a claim",
-        paragraphs: [
-          "Every result carries its evidence grade. Lean means a kernel-checked theorem with no gaps. Exhaustive means every tree up to the stated size was examined. Probe-true means the identity passed numerical probes at 50 and 100 digits. Measured means a count produced by a stated procedure and budget. A probe match is evidence, not a proof.",
+        heading: "Experiments 6–10 · Learning to search",
+        facts: [
+          ["6 · Match two halves", "Searching separately for two subexpressions produced a 13-operation construction of x + 1 and eight-operation constructions for multiplication and division on their stated domains. Short formulas give later searches smaller pieces to reuse."],
+          ["7 · Test whether shorter formulas exist", "Lean checked the 13-operation construction of x + 1. Our numerical search found no shorter tree within its evaluation limits. A general minimality proof would have to cover the cases those filters cannot decide."],
+          ["8 · Find reusable rules", "Different-looking trees can agree on the same inputs. For trees with up to six internal nodes over 1, x and y, 6,809 candidate identities survived the filters. Rule selection retained 116 rules, or 66 when patterned rules were allowed. The domain of each rule matters when complex logarithms are involved."],
+          ["9 · Generate larger expressions", "A model trained to propose trees can focus the search on promising candidates. On held-out size-ten targets, generation followed by reranking solved 58% within 100 candidates, compared with 45% for ranking the whole candidate pool at that cutoff."],
+          ["10 · Compare ways to generate a tree", "Six model configurations had the same 300-candidate budget on 120 unseen size-seven targets. The strongest residual decoder solved 65%, compared with 14% for the baseline transformer. The comparison measures performance on this specific search task."],
         ],
       },
       {
-        heading: "What it is not",
+        heading: "Experiments 11–15 · Checking proposed identities",
+        facts: [
+          ["11 · Check the model’s proposals", "Of 61 proposed identities, four survived tests for duplication and numerical disagreement and passed high-precision checks. All four still needed a formal proof. This gives us a shortlist for mathematical investigation."],
+          ["12 · Find where equalities hold", "Complex logarithms can change value across a branch cut. Of 70 compiled candidate identities, 35 passed the final numerical checks. Recording their proposed domains helps prevent a local match being used outside its valid range."],
+          ["13 · Scale the search", "A larger run evaluated over 44 million terms and retained 7,986 candidates under its checks. The output is a catalogue for closer study. The counts describe that search and its filters."],
+          ["14 · Test the language across fields", "Can one representation handle operations from different branches of mathematics? We checked 17 typed identities numerically and used the same framework to test selected number-theory conjectures over explicit finite ranges. Their general cases remain open."],
+          ["15 · Translate between mathematical notations", "The study checked 48 Clifford-algebra, 39 bra-ket and 52 quantum-gate identities under its tests. Writing their inputs and outputs in a common representation gives the compiler a way to compare equivalent calculations."],
+        ],
+      },
+      {
+        heading: "Experiments 16–20 · Turning formulas into algorithms",
+        facts: [
+          ["16 · Rediscover small quantum algorithms", "A search recovered query-saving circuits for four small oracle tasks and found shorter gate sequences. Counting oracle calls tests whether the algorithm needs less information. Hardware runtime would require a separate measurement."],
+          ["17 · Search across physics and algebra", "The run recorded 25 results across differential equations, special functions, bilinear arithmetic and Lie algebra. Known relations provide checks on the search, while candidate formulas can be examined individually for their assumptions and cost."],
+          ["18 · Look for small quantum query advantages", "For one three-bit Boolean function, the project found a two-query quantum circuit against a three-query deterministic classical bound and checked its numerical representation at high precision. The advantage concerns calls to that oracle."],
+          ["19 · Test four applications", "We studied integration formulas for equations of motion, arithmetic kernels, simulated quantum error correction and quantum attention circuits. On a quartic oscillator the five-stage EML-5S integrator had about 58% lower maximum energy error than five-stage Suzuki-4. The liquid-argon study below asks whether the effect carries over to a material."],
+          ["20 · Export the arithmetic", "We generated C99 and Verilog for five kernels. The C verifier passed 34,000 scalar-output comparisons on its integer test cases. One 3D cross-product formula uses five multiplications in place of six. Whether that saves time depends on the other operations and the target processor."],
+        ],
+      },
+      {
+        heading: "Other uses of the same representation",
+        facts: [
+          ["Sharing work across a dictionary", "The compiler translated 678 of 2,230 sampled Fungrim equalities. Reusing common subexpressions reduced 27,910 operations across the separate expressions to 5,014 shared gates."],
+          ["Arithmetic in a transformer", "A compact representation of a 44-input transformer block used 1,967 EML gates. A separate 10,613-gate version that handles zero inputs agreed with float64 to a scaled error of 3.3 × 10⁻¹⁶ in five trials."],
+          ["Fixed points", "Lean checked the fixed-point equations for small self-similar trees representing constants including the golden ratio and √2. These examples show how a repeated rule can describe a constant."],
+          ["Encoding mathematical criteria", "A fixed-size program computes the quantity in Lagarias’s criterion for the Riemann hypothesis. The project formalised that representation. Proving that the inequality holds for every positive integer remains open."],
+        ],
+      },
+      {
+        heading: "Next experiment · Simulating liquid argon",
         paragraphs: [
-          "This is a research corpus, not a finished mathematical language model. The RH program is equivalent to Lagarias's criterion, and Lagarias's own equivalence with RH is not formalised. Nothing here proves or disproves the Riemann hypothesis.",
+          "Calculating the forces between atoms costs computing time at every step of a materials simulation. Can EML-5S reach the same physical time with fewer force calculations while preserving both energy and the arrangement of the liquid?",
+          "We plan to simulate a liquid-argon model from the same starting states with EML-5S, Verlet and Suzuki-4. We will set tolerances for energy error and for the distribution of distances between atoms, then compare the methods that meet both. The proposed target is at least 20% fewer force calculations than the best qualifying baseline and less elapsed time on the same machine. The oscillator result motivated this benchmark. Results on liquid argon are still to come.",
         ],
       },
     ],
-    links: [],
+    links: [
+      { label: "Paper introducing the EML operator", href: "https://arxiv.org/abs/2603.21852" },
+      { label: "OpenMM integration methods", href: "https://docs.openmm.org/latest/userguide/theory/04_integrators.html" },
+    ],
   },
   {
     slug: "chip-design",
@@ -57,7 +90,7 @@ export const labs = [
     area: "Hardware · Silicon",
     status: "Layouts signed off locally",
     summary:
-      "Two GF180 chip layouts: an EML compute-in-memory unit that runs eml programs in place, and a digit classifier whose 13,184 neural-network weights are fixed logic gates rather than memory.",
+      "How much work can a chip do with its arithmetic or model built directly into the circuit? We routed two GF180 layouts, one for mathematical expressions and one for recognising handwritten digits. Both have passed local design checks.",
     image: {
       src: "/labs/hardwired-mnist-layout.webp",
       alt: "Routed GF180 layout of the hardwired MNIST classifier, showing dense standard-cell placement across a 3 by 4 Tiny Tapeout tile.",
@@ -67,7 +100,7 @@ export const labs = [
       {
         heading: "EML compute-in-memory unit",
         paragraphs: [
-          "A 16-word bfloat16 memory whose one operation runs in place: mem[d] ← eml(mem[a], mem[b]). Word 0 is fixed at 1.0, so the chip evaluates any elementary function as a short list of (d, a, b) steps. exp and ln are lookup tables built into the logic. There is no multiplier and no iterative algorithm.",
+          "Can a small memory execute mathematical programs where their inputs already live? Our design reads two of its 16 words, computes exp(a) − ln(b) and writes the result back. Lookup tables implement the two functions. Each step rounds to bfloat16 precision, so checking a whole program matters even when its individual operations are accurate.",
         ],
         facts: [
           ["Process", "GF180, Tiny Tapeout 2×2 tile, 711.20 × 325.36 µm die"],
@@ -79,7 +112,7 @@ export const labs = [
       {
         heading: "Hardwired MNIST classifier",
         paragraphs: [
-          "A ternary-weight, binary-activation digit classifier shaped for hardwiring. Inputs are a 14 × 14 binarised image (196 bits) and every weight is −1, 0 or +1, so a neuron reduces to counting its +1 and −1 inputs and comparing. The 64 hidden neurons and 10 outputs become fixed logic: 13,184 weights with no weight memory at all. The exported integer model is the golden reference the silicon must match.",
+          "Can a device recognise a handwritten digit without fetching thousands of model weights? We encoded the trained classifier into fixed logic. Changing the model would require a new implementation. Inputs are a 14 × 14 binarised image (196 bits) and every weight is −1, 0 or +1, so a neuron reduces to counting its +1 and −1 inputs and comparing. The 64 hidden neurons and 10 outputs become fixed logic: 13,184 weights with no weight memory at all. The exported integer model is the golden reference the silicon must match.",
         ],
         facts: [
           ["Process", "GF180, Tiny Tapeout 3×4 tiles, 1075.76 × 736.96 µm die"],
@@ -89,15 +122,15 @@ export const labs = [
         ],
       },
       {
-        heading: "Next: EML-SIMT",
+        heading: "A processor lane for complex arithmetic",
         paragraphs: [
-          "Measuring the EML experiment's real circuits showed that they need complex principal Log, mostly run as chains, and need about 24-bit significands; bfloat16 drifts by up to 10% on a transformer block. The next design is a GPU-style processor whose only arithmetic is a complex eml unit, with threads grouped into warps. The first lane is in RTL, bit-exact with its model, and is targeted at an FPGA prototype before silicon.",
+          "Measuring the EML experiment's real circuits showed that they need complex principal Log, mostly run as chains, and need about 24-bit significands; bfloat16 drifts by up to 10% on a transformer block. The next design is a GPU-style processor whose only arithmetic is a complex eml unit, with threads grouped into warps. One hardware lane matched its software model on 161,458 simulated operand sets, with a latency of 49 cycles. The next engineering test is sustained throughput and power on a board.",
         ],
       },
       {
-        heading: "What it is not",
+        heading: "What remains open",
         paragraphs: [
-          "Both layouts passed local signoff and prechecks. Neither has been fabricated or measured on silicon yet.",
+          "The two layouts have local signoff and simulation records. Fabrication and physical measurements remain future milestones.",
         ],
       },
     ],
@@ -110,7 +143,7 @@ export const labs = [
     area: "AI safety · Interpretability",
     status: "Apart Research sprint paper, November 2025",
     summary:
-      "A co-authored AI safety project that watches a model's internal features while it runs, using sparse autoencoders on Llama 3.1 8B to flag backdoor-like behaviour in real time.",
+      "Can an operator spot suspicious behaviour inside a running language model? In this co-authored sprint project, an internal-feature monitor flagged activity more often in a backdoored Llama 3.1 8B model than in the baseline.",
     authors: "Nipun Katyal, Rahul Tiwari, Sachmeet Singh Bhatia, Bhuvesh Gupta",
     sections: [
       {
@@ -132,7 +165,7 @@ export const labs = [
           ["Quarantine flag rate, backdoored model", "32.0%"],
         ],
         paragraphs: [
-          "The paper reports this difference as statistically significant, and argues that interpretability can serve as a live defence layer against supply-chain attacks.",
+          "The 11.3 percentage-point gap measures how often the monitor raised a flag. An operator still needs to know how often a flag corresponds to harmful behaviour and how many cases the monitor misses. Those are separate measurements.",
         ],
       },
       {
@@ -156,28 +189,19 @@ export const labs = [
     area: "Mathematics · Cryptography",
     status: "Research notes and toy-scale experiments",
     summary:
-      "Which operations on an elliptic curve keep information about the secret scalar k in Q = [k]G? Exact experiments on secp256k1 and toy curves, with every speed-up measured against its full cost.",
+      "Which patterns in elliptic-curve arithmetic reflect a genuine mathematical shortcut? Tests on small curves and an argument about maps of the curve identified where promising patterns stop applying.",
     sections: [
       {
-        heading: "The question",
+        heading: "Why the distinction matters",
         paragraphs: [
-          "Recovering k from Q = [k]G on secp256k1 is the discrete logarithm problem that protects Bitcoin keys. The best known generic attacks need about √n group operations. We tested which geometric and algebraic structures on the curve could prune that search, and measured each idea against the cost it adds.",
+          "Elliptic-curve cryptography relies on a gap between computing a point from a number and inferring the number from the point. Apparent patterns can arise because an experiment starts with labelled examples or leaves preparatory work out of its cost. We used small finite examples where each claim could be checked against the full answer.",
         ],
       },
       {
-        heading: "What the experiments found",
-        facts: [
-          ["Orbit symmetry", "secp256k1's sixfold symmetry represents 384 candidate points with 64 keys. Normalising by orbit cut random-walk additions by 2.05× to 2.48× on three toy curves, a constant factor."],
-          ["Exact local pruning", "Near the identity, the curve's order-three symmetry and negation leave only every sixth term of the local integral. Through degree 59 this visits 10 of 60 coefficient slots and returns identical field elements."],
-          ["Inverse search trees", "Quotient lookups accepted the correct branch for all 22,029 targets on toy groups up to order 16,693."],
-          ["A negative result", "No rational self-map of the curve can compute scalar squaring, [k]G ↦ [k²]G, even on the three inputs G, 2G and 3G."],
-          ["Pruning audit", "A parent node that misses the leaf table cannot safely be discarded: on the largest toy group a single target is a counterexample for all four filters tested."],
-        ],
-      },
-      {
-        heading: "What it is not",
+        heading: "A limit on one proposed map",
         paragraphs: [
-          "No experiment improves the full-range square-root exponent, and nothing here recovers a real private key. Speed-ups are constant factors on toy curves, reported as operation counts unless timings are stated.",
+          "We asked whether squaring the scalar behind a point could be expressed by a rational self-map of the algebraic curve. Such a map has structural constraints that contradict what scalar squaring would require. The argument applies to maps of the algebraic curve. A rule defined only on a finite collection of points has different assumptions.",
+          "The small-curve experiments exposed the cost of several candidate shortcuts and produced counterexamples to proposed filters. A faster method for the full-range secp256k1 discrete logarithm remains open.",
         ],
       },
     ],
@@ -190,12 +214,12 @@ export const labs = [
     area: "Mathematics · Formal verification",
     status: "Formalisation in progress",
     summary:
-      "We are writing the Navier–Stokes momentum equation in Mathlib's Euclidean Clifford algebra and checking each step of a candidate blow-up argument in Lean, recording exactly where the argument stops.",
+      "Can a smooth, finite-energy fluid flow become singular in finite time? We used the Lean proof assistant to check a proposed geometric argument. It pinpoints why a candidate flow fails and which mathematical steps remain open.",
     sections: [
       {
         heading: "What is formalised",
         paragraphs: [
-          "The project formalises the first-order operator identities the argument relies on, proves that the geometric-algebra and classical momentum equations are equivalent, and gives an explicit spatially affine blow-up example. A localised wave built from a bivector potential has exact incompressibility, compact support and a quantitative cutoff-error bound.",
+          "A singularity would mean the equations lose smoothness even when the flow starts smoothly. To test a proposed mechanism, the project formalises the first-order operator identities the argument relies on, proves that the geometric-algebra and classical momentum equations are equivalent, and gives an explicit spatially affine blow-up example. A localised wave built from a bivector potential has exact incompressibility, compact support and a quantitative cutoff-error bound.",
         ],
       },
       {
@@ -205,9 +229,9 @@ export const labs = [
         ],
       },
       {
-        heading: "What it is not",
+        heading: "What remains open",
         paragraphs: [
-          "This does not prove finite-time singularity formation for finite-energy Navier–Stokes data. The affine example has infinite energy, and time evolution of the localised waves is still open.",
+          "The explicit affine example has infinite energy. Establishing how localised waves evolve while satisfying the full fluid equation and finite-energy conditions remains an open part of the argument.",
         ],
       },
     ],
