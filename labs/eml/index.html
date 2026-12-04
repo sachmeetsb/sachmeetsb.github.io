@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EML experiments | Kartar Labs</title>
-  <meta name="description" content="Can a computer discover a better way to do a calculation? We search for formulas, check them and run the resulting code. Our next materials test asks whether one of these methods can simulate moving atoms with fewer force calculations." />
+  <title>EML platform | Kartar Labs</title>
+  <meta name="description" content="A closed discovery and verification engine built on one binary operator, eml(a, b) = exp(a) − Log(b), proving 3,853 Lean 4 theorems with zero sorry and compiling verified integrators, bilinear RTL kernels, interval verifiers, and quantum circuits." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://kartar.ai/labs/eml/" />
   <link rel="icon" type="image/png" href="/kartar-logo-mark.png" />
@@ -13,15 +13,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Kartar AI Labs" />
-  <meta property="og:title" content="EML experiments | Kartar Labs" />
-  <meta property="og:description" content="Can a computer discover a better way to do a calculation? We search for formulas, check them and run the resulting code. Our next materials test asks whether one of these methods can simulate moving atoms with fewer force calculations." />
+  <meta property="og:title" content="EML platform | Kartar Labs" />
+  <meta property="og:description" content="A closed discovery and verification engine built on one binary operator, eml(a, b) = exp(a) − Log(b), proving 3,853 Lean 4 theorems with zero sorry and compiling verified integrators, bilinear RTL kernels, interval verifiers, and quantum circuits." />
   <meta property="og:image" content="https://kartar.ai/og-image.png" />
   <meta property="og:url" content="https://kartar.ai/labs/eml/" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="EML experiments | Kartar Labs" />
-  <meta name="twitter:description" content="Can a computer discover a better way to do a calculation? We search for formulas, check them and run the resulting code. Our next materials test asks whether one of these methods can simulate moving atoms with fewer force calculations." />
+  <meta name="twitter:title" content="EML platform | Kartar Labs" />
+  <meta name="twitter:description" content="A closed discovery and verification engine built on one binary operator, eml(a, b) = exp(a) − Log(b), proving 3,853 Lean 4 theorems with zero sorry and compiling verified integrators, bilinear RTL kernels, interval verifiers, and quantum circuits." />
   <meta name="twitter:image" content="https://kartar.ai/og-image.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ScholarlyArticle","headline":"EML: one operator for elementary mathematics","url":"https://kartar.ai/labs/eml/","abstract":"Can a computer discover a better way to do a calculation? We search for formulas, check them and run the resulting code. Our next materials test asks whether one of these methods can simulate moving atoms with fewer force calculations.","about":"Mathematics · Machine learning","author":{"@type":"Organization","name":"Kartar AI Labs","url":"https://kartar.ai/"},"publisher":{"@type":"Organization","name":"Kartar AI Labs","url":"https://kartar.ai/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ScholarlyArticle","headline":"EML: one operator from mathematical discovery to verified hardware","url":"https://kartar.ai/labs/eml/","abstract":"A closed discovery and verification engine built on one binary operator, eml(a, b) = exp(a) − Log(b), proving 3,853 Lean 4 theorems with zero sorry and compiling verified integrators, bilinear RTL kernels, interval verifiers, and quantum circuits.","about":"Mathematics · Formal verification · Hardware","author":{"@type":"Organization","name":"Kartar AI Labs","url":"https://kartar.ai/"},"publisher":{"@type":"Organization","name":"Kartar AI Labs","url":"https://kartar.ai/"}}</script>
   <style>:root{--void:#140d27;--saffron:#ff8e4f;--saffron-light:#ffa974}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--void);color:#fff;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
@@ -74,23 +74,24 @@ figure.lab figcaption{color:#b6b0c5;font-size:14px;margin-top:10px}
     </header>
 
     <main>
-      <span class="tag">Mathematics · Machine learning · Active research</span>
-      <h1>EML: one operator for elementary mathematics</h1>
+      <span class="tag">Mathematics · Formal verification · Hardware · v1.0.1 released · Zenodo DOI</span>
+      <h1>EML: one operator from mathematical discovery to verified hardware</h1>
 
-      <p class="desc">Can a computer discover a better way to do a calculation? We search for formulas, check them and run the resulting code. Our next materials test asks whether one of these methods can simulate moving atoms with fewer force calculations.</p>
-
-
-      <h2>A language for searching mathematics</h2>
-      <p>Odrzywołek showed how to construct elementary functions from the constant 1 and a single operation, eml(a, b) = exp(a) − Log(b). For example, eml(x, 1) gives exp(x). Writing a formula as a tree of these operations gives a search program something concrete to propose, compare and check.</p>
+      <p class="desc">A closed discovery and verification engine built on one binary operator, eml(a, b) = exp(a) − Log(b), proving 3,853 Lean 4 theorems with zero sorry and compiling verified integrators, bilinear RTL kernels, interval verifiers, and quantum circuits.</p>
 
 
-      <h2>Experiments 1–5 · Representing and finding formulas</h2>
+      <h2>The foundation</h2>
+      <p>Every elementary function compiles into a tree of one operator, eml(a, b) = exp(a) − Log(b), and the constant 1. We built a complete pipeline from GPU discovery through 256-bit Arb interval certification and Lean 4.19.0 kernel verification directly to C99, Verilog-2001, Stim, and OpenQASM 3.0.</p>
+      <p>Every claim carries an explicit epistemic grade in TRUST_BOUNDARY.md, and every bug caught during development is logged openly in ERRATA.md.</p>
 
-      <table class="facts"><tbody><tr><th scope="row">1 · Represent an expression</th><td>How can a model read a formula without losing its structure? We built a tree evaluator and an encoder that turns a tree into a vector of 256 numbers. The original tree remains available for checking the model’s answer.</td></tr><tr><th scope="row">2 · Catalogue small trees</th><td>How many small formulas behave differently? We evaluated 3,873 trees in a bounded search. They formed 3,540 groups on the test inputs and reproduced 11 of 14 reference functions. Other inputs can distinguish formulas that agreed in this test.</td></tr><tr><th scope="row">3 · Give each tree an address</th><td>Can another program reconstruct exactly what we tested? We stored 3,540 representatives with integer IDs that decode back into their trees. This makes a result reusable even when the formula has no familiar name.</td></tr><tr><th scope="row">4 · Reach deeper formulas</th><td>Larger trees repeatedly contain the same smaller formulas. Reusing those calculations let the depth-six search distinguish 261,876 numerical classes and recover expressions including x − 1.</td></tr><tr><th scope="row">5 · Work backwards from values</th><td>Given a function’s outputs, can we recover a formula that produces them? We recovered a known depth-four target. Tests also exposed where integer storage for the tree IDs overflows as formulas grow.</td></tr></tbody></table>
 
-      <h2>Experiments 6–10 · Learning to search</h2>
+      <h2>What we built and verified</h2>
 
-      <table class="facts"><tbody><tr><th scope="row">6 · Match two halves</th><td>Searching separately for two subexpressions produced a 13-operation construction of x + 1 and eight-operation constructions for multiplication and division on their stated domains. Short formulas give later searches smaller pieces to reuse.</td></tr><tr><th scope="row">7 · Test whether shorter formulas exist</th><td>Lean checked the 13-operation construction of x + 1. Our numerical search found no shorter tree within its evaluation limits. A general minimality proof would have to cover the cases those filters cannot decide.</td></tr><tr><th scope="row">8 · Find reusable rules</th><td>Different-looking trees can agree on the same inputs. For trees with up to six internal nodes over 1, x and y, 6,809 candidate identities survived the filters. Rule selection retained 116 rules, or 66 when patterned rules were allowed. The domain of each rule matters when complex logarithms are involved.</td></tr><tr><th scope="row">9 · Generate larger expressions</th><td>A model trained to propose trees can focus the search on promising candidates. On held-out size-ten targets, generation followed by reranking solved 58% within 100 candidates, compared with 45% for ranking the whole candidate pool at that cutoff.</td></tr><tr><th scope="row">10 · Compare ways to generate a tree</th><td>Six model configurations had the same 300-candidate budget on 120 unseen size-seven targets. The strongest residual decoder solved 65%, compared with 14% for the baseline transformer. The comparison measures performance on this specific search task.</td></tr></tbody></table>
+      <table class="facts"><tbody><tr><th scope="row">Formal proof corpus</th><td>3,853 Lean 4 declarations across 116 modules with zero sorry and zero custom axioms, paired with 44.2M evaluated EML terms and 7,961 Arb-certified identities.</td></tr><tr><th scope="row">eml-certify (Interval Verifier)</th><td>256-bit DualArb continuum verifier and minimax synthesizer that certifies worst-case error across [a, b], catches hidden poles and unitary breaches, and emits C99 and Triton kernels.</td></tr><tr><th scope="row">eml-fast-bilinear (RTL &amp; FHE)</th><td>11 depth-1 fast bilinear kernels in C99, Verilog-2001, and finite-field Python cutting DSP48 multipliers and R1CS constraints by up to 67% across Cl(3,0), Dual Quaternions, Complex 2×2, and Sym_3.</td></tr><tr><th scope="row">eml-integrators (Symplectic &amp; Trotter)</th><td>Drop-in Python and C99 splitting schemes where EML-5S achieves 8.84× lower 2D TFIM error than Suzuki-4 and 100% 20D HMC acceptance, and EML-RKN-4S beats PEFRL by 1.35× on Kepler orbits.</td></tr><tr><th scope="row">eml-qec-scheduler (105q Willow QEC)</th><td>Dropout-aware rotated surface code verifier and Stim/PyMatching multi-round compiler delivering 12× to 34× lower logical error than naive schedules up to 105 qubits.</td></tr><tr><th scope="row">eml-quantum-circuits (Exact Speedups)</th><td>9 Arb-certified exact quantum query speedups including NAE_3 in 1 CZ and 4-bit 2.0× speedup in 3 CZs, plus an ancilla-free Bell Attention kernel (-87.5% CNOTs) and 64-qubit QSVT Attention.</td></tr></tbody></table>
+
+      <h2>How we grade a claim</h2>
+      <p>Every result carries its evidence grade: PROVED_LEAN4 for kernel-checked Lean theorems, CERTIFIED_ARB_256B for 256-bit interval enclosures, VERIFIED_EXACT_CLIFFORD for binary symplectic stabilizer checks, and STIM_PYMATCHING_CIRCUIT_NOISE for multi-round depolarizing Monte Carlo.</p>
+
 
       <h2>Experiments 11–15 · Checking proposed identities</h2>
 
@@ -105,12 +106,12 @@ figure.lab figcaption{color:#b6b0c5;font-size:14px;margin-top:10px}
       <table class="facts"><tbody><tr><th scope="row">Sharing work across a dictionary</th><td>The compiler translated 678 of 2,230 sampled Fungrim equalities. Reusing common subexpressions reduced 27,910 operations across the separate expressions to 5,014 shared gates.</td></tr><tr><th scope="row">Arithmetic in a transformer</th><td>A compact representation of a 44-input transformer block used 1,967 EML gates. A separate 10,613-gate version that handles zero inputs agreed with float64 to a scaled error of 3.3 × 10⁻¹⁶ in five trials.</td></tr><tr><th scope="row">Fixed points</th><td>Lean checked the fixed-point equations for small self-similar trees representing constants including the golden ratio and √2. These examples show how a repeated rule can describe a constant.</td></tr><tr><th scope="row">Encoding mathematical criteria</th><td>A fixed-size program computes the quantity in Lagarias’s criterion for the Riemann hypothesis. The project formalised that representation. Proving that the inequality holds for every positive integer remains open.</td></tr></tbody></table>
 
       <h2>Next experiment · Simulating liquid argon</h2>
-      <p>Calculating the forces between atoms costs computing time at every step of a materials simulation. Can EML-5S reach the same physical time with fewer force calculations while preserving both energy and the arrangement of the liquid?</p>
-      <p>We plan to simulate a liquid-argon model from the same starting states with EML-5S, Verlet and Suzuki-4. We will set tolerances for energy error and for the distribution of distances between atoms, then compare the methods that meet both. The proposed target is at least 20% fewer force calculations than the best qualifying baseline and less elapsed time on the same machine. The oscillator result motivated this benchmark. Results on liquid argon are still to come.</p>
+      <p>This is an open, auditable discovery and verification toolchain rather than a black-box oracle. Finite-horizon conjecture checks are never presented as universal proofs, and full quantum attention remains hardware-limited by classical state preparation.</p>
 
       <div class="cta">
-        <a class="ghost" href="https://arxiv.org/abs/2603.21852" target="_blank" rel="noopener noreferrer">Paper introducing the EML operator ↗</a>
-        <a class="ghost" href="https://docs.openmm.org/latest/userguide/theory/04_integrators.html" target="_blank" rel="noopener noreferrer">OpenMM integration methods ↗</a>
+        <a class="ghost" href="https://github.com/kartar-sachmeet/ExperimentEML" target="_blank" rel="noopener noreferrer">GitHub Repository (v1.0.1) ↗</a>
+        <a class="ghost" href="https://doi.org/10.5281/zenodo.24827580" target="_blank" rel="noopener noreferrer">Zenodo DOI (10.5281/zenodo.24827580) ↗</a>
+        <a class="ghost" href="https://eml-atlas.exe.xyz" target="_blank" rel="noopener noreferrer">Live EML Atlas ↗</a>
         <a class="ghost" href="/labs/">All Labs work</a>
         <a class="pill" href="/#contact">Talk to Sachmeet</a>
       </div>

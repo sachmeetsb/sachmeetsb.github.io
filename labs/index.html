@@ -21,7 +21,7 @@
   <meta name="twitter:title" content="Labs: Research at Kartar AI Labs" />
   <meta name="twitter:description" content="EML mathematics, chip design, AI safety and discrete-log research from Kartar AI Labs, with the evidence behind each result." />
   <meta name="twitter:image" content="https://kartar.ai/og-image.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Kartar Labs research","itemListElement":[{"@type":"ListItem","position":1,"name":"EML: one operator for elementary mathematics","url":"https://kartar.ai/labs/eml/"},{"@type":"ListItem","position":2,"name":"Chip design experiments","url":"https://kartar.ai/labs/chip-design/"},{"@type":"ListItem","position":3,"name":"MODX: inference-time detection of anomalous behaviour using sparse autoencoders","url":"https://kartar.ai/labs/modx/"},{"@type":"ListItem","position":4,"name":"Discrete logarithms on secp256k1","url":"https://kartar.ai/labs/discrete-log/"},{"@type":"ListItem","position":5,"name":"Navier–Stokes in geometric algebra, checked in Lean","url":"https://kartar.ai/labs/navier-stokes/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Kartar Labs research","itemListElement":[{"@type":"ListItem","position":1,"name":"EML: one operator from mathematical discovery to verified hardware","url":"https://kartar.ai/labs/eml/"},{"@type":"ListItem","position":2,"name":"Chip design experiments","url":"https://kartar.ai/labs/chip-design/"},{"@type":"ListItem","position":3,"name":"MODX: inference-time detection of anomalous behaviour using sparse autoencoders","url":"https://kartar.ai/labs/modx/"},{"@type":"ListItem","position":4,"name":"Discrete logarithms on secp256k1","url":"https://kartar.ai/labs/discrete-log/"},{"@type":"ListItem","position":5,"name":"Navier–Stokes in geometric algebra, checked in Lean","url":"https://kartar.ai/labs/navier-stokes/"}]}</script>
   <style>:root{--void:#140d27;--saffron:#ff8e4f;--saffron-light:#ffa974}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--void);color:#fff;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
@@ -79,10 +79,10 @@ figure.lab figcaption{color:#b6b0c5;font-size:14px;margin-top:10px}
       <p class="desc">Research we run alongside the products: a one-operator language for mathematics, chips built from it, AI safety, and open problems in number theory and analysis. Each page separates what is proved, what is measured and what is still open.</p>
       <div class="grid">
         <a class="card" href="/labs/eml/">
-          <span class="cat">Mathematics · Machine learning</span>
-          <h2>EML experiments</h2>
-          <div class="tl">Active research</div>
-          <p>Can a computer discover a better way to do a calculation? We search for formulas, check them and run the resulting code. Our next materials test asks whether one of these methods can simulate moving atoms with fewer force calculations.</p>
+          <span class="cat">Mathematics · Formal verification · Hardware</span>
+          <h2>EML platform</h2>
+          <div class="tl">v1.0.1 released · Zenodo DOI</div>
+          <p>A closed discovery and verification engine built on one binary operator, eml(a, b) = exp(a) − Log(b), proving 3,853 Lean 4 theorems with zero sorry and compiling verified integrators, bilinear RTL kernels, interval verifiers, and quantum circuits.</p>
         </a>
         <a class="card" href="/labs/chip-design/">
           <span class="cat">Hardware · Silicon</span>
