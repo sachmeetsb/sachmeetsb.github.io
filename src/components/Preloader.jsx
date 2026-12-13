@@ -1,37 +1,33 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useAnimationControls } from "framer-motion";
 import { useReducedMotion } from "../lib/useReducedMotion";
-import { useLenis } from "../lib/SmoothScroll";
+import { useLenis } from "../lib/lenisContext";
 import { EASE_IN_OUT } from "../lib/motion";
 import { introPlaysOnThisLoad, rememberIntroSeen } from "../lib/introPlayback";
-
-// Lazy-loaded so three.js stays out of the critical bundle; the void
-// backdrop shows instantly and the shader fades in when ready.
-const ShaderAnimation = lazy(() =>
-  import("./ui/ShaderAnimation").then((m) => ({ default: m.ShaderAnimation }))
-);
 
 /**
  * Branded intro loader: a counter races 0 → 100, then the wordmark flies up to
  * the navbar logo's resting place while the backdrop fades, handing off
  * seamlessly to the real logo. Skipped under reduced-motion and when the
  * visitor has already seen it (see introPlayback).
+ * Uses pure CSS glow + direct DOM refs (no Three.js/WebGL or per-frame React state).
  */
 export default function Preloader() {
   const reduced = useReducedMotion();
   const skipped = reduced || !introPlaysOnThisLoad();
   const lenis = useLenis();
-  const [count, setCount] = useState(0);
   const [done, setDone] = useState(skipped);
   const [morphing, setMorphing] = useState(false);
 
   const logoRef = useRef(null);
+  const countRef = useRef(null);
+  const barRef = useRef(null);
   const logoControls = useAnimationControls();
 
   // Entrance reveal for the wordmark.
   useEffect(() => {
     if (skipped) return;
-    logoControls.start({ opacity: 1, y: 0, transition: { duration: 0.5 } });
+    logoControls.start({ opacity: 1, y: 0, transition: { duration: 0.3 } });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [skipped]);
 
@@ -46,16 +42,18 @@ export default function Preloader() {
     lenis?.stop();
     document.body.style.overflow = "hidden";
 
-    const duration = 1500;
+    const duration = 550;
     const start = performance.now();
     let raf;
     let morphTimer;
     const tick = (now) => {
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
-      setCount(Math.round(eased * 100));
+      const pct = Math.round(eased * 100);
+      if (countRef.current) countRef.current.textContent = String(pct).padStart(3, "0");
+      if (barRef.current) barRef.current.style.transform = `scaleX(${eased})`;
       if (t < 1) raf = requestAnimationFrame(tick);
-      else morphTimer = setTimeout(() => runMorph(), 250);
+      else morphTimer = setTimeout(() => runMorph(), 80);
     };
     raf = requestAnimationFrame(tick);
     return () => {
@@ -84,7 +82,7 @@ export default function Preloader() {
         x: to.left - from.left,
         y: to.top - from.top,
         scale: to.width / from.width,
-        transition: { duration: 0.9, ease: EASE_IN_OUT },
+        transition: { duration: 0.45, ease: EASE_IN_OUT },
       })
       .then(() => {
         // Flying logo has landed exactly on the navbar slot ; reveal the
@@ -110,19 +108,18 @@ export default function Preloader() {
           className="fixed inset-0 z-[100] overflow-hidden pointer-events-none"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
+          transition={{ duration: 0.25 }}
         >
-          {/* Backdrop: void, animated saffron shader, scrim ; fades on handoff */}
+          {/* Backdrop: lightweight CSS saffron radial glow; fades on handoff */}
           <motion.div
             className="absolute inset-0 bg-void"
+            style={{
+              backgroundImage:
+                "radial-gradient(circle at 50% 48%, rgba(255,94,14,0.28) 0%, rgba(74,47,154,0.2) 38%, rgba(15,10,30,0) 70%)",
+            }}
             animate={{ opacity: morphing ? 0 : 1 }}
-            transition={{ duration: 0.6, ease: EASE_IN_OUT }}
-          >
-            <Suspense fallback={null}>
-              <ShaderAnimation className="absolute inset-0 w-full h-full" />
-            </Suspense>
-            <div className="absolute inset-0 bg-void/40" />
-          </motion.div>
+            transition={{ duration: 0.4, ease: EASE_IN_OUT }}
+          />
 
           {/* Centered intro stack */}
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-6">
@@ -131,7 +128,7 @@ export default function Preloader() {
               ref={logoRef}
               className="font-display font-extrabold text-white text-[40px] tracking-tight will-change-transform"
               style={{ transformOrigin: "top left" }}
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 1, y: 0 }}
               animate={logoControls}
             >
               kartar<span className="autonomous-gradient">AI</span>
@@ -141,15 +138,19 @@ export default function Preloader() {
             <motion.div
               className="flex flex-col items-center gap-6"
               animate={{ opacity: morphing ? 0 : 1 }}
-              transition={{ duration: 0.3, ease: EASE_IN_OUT }}
+              transition={{ duration: 0.2, ease: EASE_IN_OUT }}
             >
-              <div className="font-mono text-[13px] tracking-[0.3em] uppercase text-white/40 tabular-nums">
-                {String(count).padStart(3, "0")}
+              <div
+                ref={countRef}
+                className="font-mono text-[13px] tracking-[0.3em] uppercase text-white/40 tabular-nums"
+              >
+                000
               </div>
               <div className="w-40 h-[2px] bg-white/10 overflow-hidden rounded-full">
                 <div
-                  className="h-full bg-saffron"
-                  style={{ width: `${count}%` }}
+                  ref={barRef}
+                  className="h-full w-full bg-saffron origin-left"
+                  style={{ transform: "scaleX(0)" }}
                 />
               </div>
             </motion.div>

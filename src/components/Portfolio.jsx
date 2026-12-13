@@ -8,7 +8,7 @@ import { productIndustries } from "../data/productIndustries";
 import IndustryScroller from "./portfolio/IndustryScroller";
 import PhoneSimulator from "./portfolio/PhoneSimulator";
 import { groupProductsByIndustry, industryIndexOf, swipeDirection } from "../lib/productNavigation";
-import { useLenis } from "../lib/SmoothScroll";
+import { useLenis } from "../lib/lenisContext";
 import { useReducedMotion } from "../lib/useReducedMotion";
 
 const industryGroups = groupProductsByIndustry(products, productIndustries);

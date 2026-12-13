@@ -26,9 +26,9 @@ export default function Hero() {
         {/* Main headline */}
         <motion.div
           className="mb-6"
-          initial={reduced ? false : { opacity: 0, y: 24 }}
+          initial={reduced ? false : { opacity: 1, y: 12 }}
           animate={reduced ? {} : { opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.1 }}
+          transition={{ duration: 0.45, ease: EASE_OUT }}
         >
           <h1 className="font-display font-extrabold text-white text-[48px] md:text-[64px] leading-tight tracking-[-2px] max-w-[780px] lg:max-w-[min(780px,50vw)]">
             Leapfrog to the Frontier with <span className="autonomous-gradient">Kartar AI Labs</span>
@@ -38,9 +38,9 @@ export default function Hero() {
         {/* Subtitle */}
         <motion.p
           className="text-[18px] text-white/75 max-w-[480px] mb-6 leading-relaxed"
-          initial={reduced ? false : { opacity: 0, y: 16 }}
+          initial={reduced ? false : { opacity: 1, y: 8 }}
           animate={reduced ? {} : { opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: EASE_OUT, delay: 1.0 }}
+          transition={{ duration: 0.45, ease: EASE_OUT, delay: 0.05 }}
         >
           Kartar Agentic Platform — private workplace agents for companies and individuals.
         </motion.p>
@@ -48,9 +48,9 @@ export default function Hero() {
         {/* CTAs */}
         <motion.div
           className="flex flex-wrap gap-4 mb-5"
-          initial={reduced ? false : { opacity: 0, y: 16 }}
+          initial={reduced ? false : { opacity: 1, y: 8 }}
           animate={reduced ? {} : { opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: EASE_OUT, delay: 1.15 }}
+          transition={{ duration: 0.45, ease: EASE_OUT, delay: 0.1 }}
         >
           <MagneticButton
             as="a"
@@ -68,9 +68,9 @@ export default function Hero() {
         {/* Trust bar */}
         <motion.div
           className="grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-5 max-w-[640px] lg:max-w-[min(640px,calc(50vw-64px))]"
-          initial={reduced ? false : { opacity: 0 }}
+          initial={reduced ? false : { opacity: 1 }}
           animate={reduced ? {} : { opacity: 1 }}
-          transition={{ duration: 0.8, ease: EASE_OUT, delay: 1.35 }}
+          transition={{ duration: 0.45, ease: EASE_OUT, delay: 0.15 }}
         >
           {[
             { label: "Timeline", value: "Pilot to production in weeks" },

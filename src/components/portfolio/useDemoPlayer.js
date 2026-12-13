@@ -10,19 +10,24 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
  *  - Placeholder mode (no video): a pure tap-through ; the first tooltip shows
  *    immediately and each tap reveals the next, ending on 'ended'.
  */
-export function useDemoPlayer(demo, reduced) {
+export function useDemoPlayer(demo, reduced, activeInView = true) {
   const videoRef = useRef(null);
   const stops = useMemo(() => demo?.stops ?? [], [demo]);
   const hasVideo = Boolean(demo?.video);
   const [stopIndex, setStopIndex] = useState(0);
   const [status, setStatus] = useState("paused"); // 'playing' | 'paused' | 'ended'
 
-  // (Re)start whenever the active demo changes.
+  // (Re)start whenever the active demo changes or enters the viewport.
   useEffect(() => {
     setStopIndex(0);
     if (hasVideo) {
       const v = videoRef.current;
       if (v) {
+        if (!activeInView) {
+          v.pause();
+          setStatus("paused");
+          return;
+        }
         v.currentTime = 0;
         if (reduced) {
           v.pause();
@@ -36,7 +41,7 @@ export function useDemoPlayer(demo, reduced) {
       // Placeholder walkthrough: first tooltip is visible immediately.
       setStatus("paused");
     }
-  }, [demo, hasVideo, reduced]);
+  }, [demo, hasVideo, reduced, activeInView]);
 
   const handleTimeUpdate = useCallback(() => {
     if (!hasVideo) return;

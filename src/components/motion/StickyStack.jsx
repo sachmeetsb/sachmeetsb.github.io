@@ -1,17 +1,13 @@
 import React, { useRef, useEffect } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   prefersReducedMotion,
   isMobileViewport,
 } from "../../lib/useReducedMotion";
 
-gsap.registerPlugin(ScrollTrigger);
-
 /**
  * Card-deck / sticky-stack: each child sticks near the top and the next card
  * scrolls up over it, while stuck cards scale down slightly for depth.
- * On reduced-motion / mobile it renders a normal stacked column.
+ * On reduced-motion / mobile it renders a normal stacked column without loading GSAP.
  */
 export default function StickyStack({
   children,
@@ -25,38 +21,44 @@ export default function StickyStack({
 
   useEffect(() => {
     if (prefersReducedMotion() || isMobileViewport()) return;
-    const ctx = gsap.context(() => {
-      const cards = gsap.utils.toArray(".sticky-card");
-      // Scrub distance in px, derived from `gap` so the two can't drift.
-      const gapPx = () => {
-        const m = /([\d.]+)vh/.exec(gap);
-        return window.innerHeight * (m ? parseFloat(m[1]) / 100 : 0.34);
-      };
-      cards.forEach((card, i) => {
-        if (i === cards.length - 1) return;
-        // Drive the recede from THIS card's own pin progress, not the next
-        // card's top. Triggering on the next (sticky) card's "top top" never
-        // resolves ; a sticky card can't reach y=0 ; which froze the scrub.
-        // Here: start when this card pins, end one gap of scroll later, i.e.
-        // exactly while the next card rises up and covers it.
-        const pin = topBase + i * topStep;
-        gsap.to(card, {
-          scale: 0.92,
-          opacity: 0.5,
-          ease: "none",
-          scrollTrigger: {
-            trigger: card,
-            start: `top top+=${pin}`,
-            end: () => `+=${gapPx()}`,
-            scrub: true,
-            invalidateOnRefresh: true,
-          },
-        });
-      });
-      // Positions depend on fonts/late layout; recompute once settled.
-      ScrollTrigger.refresh();
-    }, ref);
-    return () => ctx.revert();
+    let cancelled = false;
+    let ctx;
+    Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(
+      ([{ gsap }, { ScrollTrigger }]) => {
+        if (cancelled || !ref.current) return;
+        gsap.registerPlugin(ScrollTrigger);
+        ctx = gsap.context(() => {
+          const cards = gsap.utils.toArray(".sticky-card");
+          // Scrub distance in px, derived from `gap` so the two can't drift.
+          const gapPx = () => {
+            const m = /([\d.]+)vh/.exec(gap);
+            return window.innerHeight * (m ? parseFloat(m[1]) / 100 : 0.34);
+          };
+          cards.forEach((card, i) => {
+            if (i === cards.length - 1) return;
+            const pin = topBase + i * topStep;
+            gsap.to(card, {
+              scale: 0.92,
+              opacity: 0.5,
+              ease: "none",
+              scrollTrigger: {
+                trigger: card,
+                start: `top top+=${pin}`,
+                end: () => `+=${gapPx()}`,
+                scrub: true,
+                invalidateOnRefresh: true,
+              },
+            });
+          });
+          // Positions depend on fonts/late layout; recompute once settled.
+          ScrollTrigger.refresh();
+        }, ref);
+      }
+    );
+    return () => {
+      cancelled = true;
+      ctx?.revert();
+    };
   }, [topBase, topStep, gap]);
 
   const reduced =

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { HiMenuAlt3, HiX } from "react-icons/hi";
-import { useLenis } from "../lib/SmoothScroll";
+import { useLenis } from "../lib/lenisContext";
 import { useReducedMotion } from "../lib/useReducedMotion";
 import { introPlaysOnThisLoad } from "../lib/introPlayback";
 import NainaButton from "./NainaButton";

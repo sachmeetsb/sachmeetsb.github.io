@@ -1,6 +1,4 @@
 import React, {
-  createContext,
-  useContext,
   useEffect,
   useRef,
   useState,
@@ -9,15 +7,11 @@ import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { prefersReducedMotion } from "./useReducedMotion";
+import { LenisContext, useLenis } from "./lenisContext";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const LenisContext = createContext(null);
-
-/** Access the live Lenis instance (e.g. for nav scrollTo). May be null early. */
-export function useLenis() {
-  return useContext(LenisContext);
-}
+export { useLenis };
 
 /**
  * Smooth-scroll engine. Wraps the app, drives Lenis from the GSAP ticker so

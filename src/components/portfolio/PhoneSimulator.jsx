@@ -58,15 +58,16 @@ function DemoControls({ player, product }) {
   );
 }
 
-function Screen({ player, demo, product }) {
+function Screen({ player, demo, product, inView }) {
   return (
     <>
       {player.hasVideo ? (
         <video
           key={demo.video}
           ref={player.videoRef}
-          src={demo.video}
-          poster={demo.poster}
+          src={inView ? demo.video : undefined}
+          poster={inView ? demo.poster : undefined}
+          preload={inView ? "metadata" : "none"}
           className="w-full h-full object-contain"
           muted
           playsInline
@@ -86,7 +87,30 @@ export default function PhoneSimulator({ product }) {
   const demo = product?.demo ?? { stops: [] };
   const orientation = demo.orientation === "landscape" ? "landscape" : "portrait";
   const aspectRatio = demo.aspectRatio || 1 / RATIO[orientation];
-  const player = useDemoPlayer(demo, reduced);
+  const containerRef = useRef(null);
+  const [inView, setInView] = useState(false);
+
+  // Defer downloading the demo video & poster until Portfolio approaches the viewport.
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setInView(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "250px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const player = useDemoPlayer(demo, reduced, inView);
 
   // Measure the available column width so the device can fill it (landscape)
   // or stay capped at a phone size (portrait).
@@ -106,7 +130,7 @@ export default function PhoneSimulator({ product }) {
   // orientation; the title is rendered by Portfolio above.
   if (!desktop) {
     return (
-      <div>
+      <div ref={containerRef}>
       <DemoControls player={player} product={product} />
       <button
         type="button"
@@ -116,7 +140,7 @@ export default function PhoneSimulator({ product }) {
         className="relative w-full rounded-3xl overflow-hidden border border-white/15 bg-black cursor-pointer"
         style={{ aspectRatio }}
       >
-        <Screen player={player} demo={demo} product={product} />
+        <Screen player={player} demo={demo} product={product} inView={inView} />
       </button>
       </div>
     );
@@ -126,7 +150,7 @@ export default function PhoneSimulator({ product }) {
   const renderH = (renderW - 16) / aspectRatio + 16;
 
   return (
-    <div ref={boxRef} className="w-full flex flex-col items-center">
+    <div ref={(el) => { containerRef.current = el; boxRef.current = el; }} className="w-full flex flex-col items-center">
       <DemoControls player={player} product={product} />
       <motion.button
         type="button"
@@ -138,7 +162,7 @@ export default function PhoneSimulator({ product }) {
         transition={reduced ? { duration: 0 } : { duration: 0.6, ease: EASE_IN_OUT }}
       >
         <div className="absolute top-3 left-1/2 -translate-x-1/2 w-28 h-2 rounded-full bg-white/20 z-20" />
-        <Screen player={player} demo={demo} product={product} />
+        <Screen player={player} demo={demo} product={product} inView={inView} />
       </motion.button>
     </div>
   );
