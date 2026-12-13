@@ -10,7 +10,7 @@ const collaborations = [
   ]},
 ];
 export default function Team() {
-  return <Section id="team" className="py-24 md:py-32">
+  return <Section id="team" className="py-12 md:py-16">
     <div className="grid md:grid-cols-[minmax(240px,380px)_1fr] items-center gap-10 lg:gap-20 mb-16">
       <img src="/sachmeet.jpg" alt="Sachmeet Singh Bhatia" width="640" height="640" loading="lazy" className="w-full max-w-[380px] aspect-square object-cover object-top rounded-card border border-white/15" />
       <div>

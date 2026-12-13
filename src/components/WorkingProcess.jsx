@@ -1,97 +1,174 @@
-import React, { useState } from "react";
-import { HiPlus, HiMinus } from "react-icons/hi";
+import React, { useRef } from "react";
+import { motion, useMotionValue, useScroll, useTransform } from "framer-motion";
 import { SectionHeader } from "./motion/Section";
+import { Stagger, StaggerItem } from "./motion/Reveal";
+import { useReducedMotion } from "../lib/useReducedMotion";
+import FdeScene, { BEAT_LENGTH, OutcomeMeter } from "./process/FdeScene";
 
+// One step per beat of the scene, in the same order.
 const steps = [
   {
-    num: "01",
-    title: "Consultation, Research & Strategy",
-    description:
-      "We learn your domain before we write a line of code. What's broken? What's manual? What would change if an agent handled it? We scope the whole problem, not a ticket.",
+    title: "Sign and scope",
+    description: "One workflow, one written scope, one contract.",
   },
   {
-    num: "02",
-    title: "Build Complete",
-    description:
-      "We finish the whole implementation. Not a sprint slice. Not a demo. The actual working system. A half-built feature tells you nothing.",
+    title: "Embed with your team",
+    description: "A Kartar engineer joins your people and learns how the work runs.",
   },
   {
-    num: "03",
-    title: "Pilot & Measure",
-    description:
-      "Every release is a question, not a statement. We put it in front of real users, real workflows, real edge cases. Then we watch what happens.",
+    title: "Build together",
+    description: "Manual handoffs become an agent, tested on your real cases.",
   },
   {
-    num: "04",
-    title: "Feedback & Iterate",
-    description:
-      "Every build comes with a feedback window. Good feedback tells us what to keep. Bad feedback tells us what to kill. Both are gifts. We act on them fast.",
+    title: "Automate and hand over",
+    description: "The flow runs, your people approve critical outputs, and your team owns it.",
   },
 ];
 
-export default function WorkingProcess() {
-  const [openIndex, setOpenIndex] = useState(0);
+/*
+ * The section is a tall scroll track with a full-screen frame stuck to the top. While the
+ * frame is pinned, scrolling plays the story instead of moving the page; once the track runs
+ * out the page scrolls on. The story occupies the middle of the track so the opening and the
+ * finished state each hold still briefly.
+ */
+const PINNED_TRACK_HEIGHT = "h-[300svh]";
+const STORY_START = 0.06;
+const STORY_END = 0.9;
+// How much story progress a step takes to light up once its beat begins.
+const ACTIVATION_SPAN = 0.06;
+// How much story progress a caption takes to cross-fade into the next one.
+const CAPTION_FADE = 0.03;
+const STEP_STAGGER_SECONDS = 0.12;
+const FULLY_PLAYED = 1;
+// Everything in the pinned frame except the scene takes about 30rem (heading, meter, cards,
+// navbar clearance); capping the scene at the rest keeps the frame within short screens.
+const PINNED_SCENE_MAX_HEIGHT = "max-h-[calc(100svh-30rem)]";
+
+/** Story progress at which step `index`'s beat begins. */
+function stepPosition(index) {
+  return index * BEAT_LENGTH;
+}
+
+const LAST_STEP_POSITION = stepPosition(steps.length - 1);
+
+function stepNumber(index) {
+  return String(index + 1).padStart(2, "0");
+}
+
+function ProcessStep({ step, index, progress }) {
+  const position = stepPosition(index);
+  const lit = useTransform(progress, [Math.max(0, position - ACTIVATION_SPAN), position], [0, 1]);
 
   return (
-    <section
-      id="process"
-      className="relative flex flex-col justify-center pt-8 md:pt-10 pb-12 md:pb-16"
-    >
-      <div className="relative z-10 max-w-container mx-auto w-full px-8 lg:px-16">
-        <SectionHeader label="Our Process">
-          Four stages. Each one earns the next.
-        </SectionHeader>
+    <StaggerItem as="li" className="relative pt-12">
+      {/* Node on the progress line: an outlined ring with a saffron fill that fades in. */}
+      <span
+        aria-hidden="true"
+        className="absolute left-0 top-0 flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-void"
+      >
+        <motion.span style={{ opacity: lit }} className="absolute inset-0 rounded-full bg-saffron shadow-glow-saffron" />
+        <span className="relative font-mono text-xs text-white">{stepNumber(index)}</span>
+      </span>
 
-        {/* Accordion */}
-        <div className="flex flex-col gap-6">
-          {steps.map((step, i) => {
-            const isOpen = openIndex === i;
-            return (
-              <div
-                key={step.num}
-                className={`border rounded-card p-8 md:p-10 transition-all duration-500 ${
-                  isOpen
-                    ? "border-saffron/60 bg-white/[0.05] shadow-glow-saffron"
-                    : "border-white/10 bg-white/[0.02] hover:border-white/25"
-                }`}
-              >
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  aria-controls={`process-step-${i}`}
-                  onClick={() => setOpenIndex(isOpen ? -1 : i)}
-                  className="w-full flex items-center justify-between gap-6"
-                >
-                  <div className="flex items-center gap-6 md:gap-10">
-                    <span
-                      className={`font-display font-extrabold text-[42px] md:text-[56px] leading-none transition-colors ${
-                        isOpen ? "autonomous-gradient" : "text-white/30"
-                      }`}
-                    >
-                      {step.num}
-                    </span>
-                    <h3 className="font-display font-bold text-[20px] md:text-[26px] text-white text-left">
-                      {step.title}
-                    </h3>
-                  </div>
-                  <span className="flex-shrink-0 w-12 h-12 rounded-full border border-white/30 flex items-center justify-center text-white text-xl">
-                    {isOpen ? <HiMinus /> : <HiPlus />}
-                  </span>
-                </button>
+      <article className="relative h-full rounded-3xl border border-white/10 bg-surface-mid p-5">
+        <motion.span
+          aria-hidden="true"
+          style={{ opacity: lit }}
+          className="pointer-events-none absolute inset-0 rounded-3xl border border-saffron/50"
+        />
+        <h3 className="font-display text-xl font-semibold text-white text-balance">{step.title}</h3>
+        <p className="mt-2 text-sm text-white/65 text-pretty">{step.description}</p>
+      </article>
+    </StaggerItem>
+  );
+}
 
-                {/* Expandable content */}
-                <div
-                  id={`process-step-${i}`}
-                  hidden={!isOpen}
-                  className="mt-7 pt-7 border-t border-white/10"
-                >
-                  <p className="text-white/65 text-[17px] leading-relaxed max-w-3xl">
-                    {step.description}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
+/** Four cards on one row, joined by a line that fills as the story plays. */
+function StepCards({ progress, className = "" }) {
+  const lineScale = useTransform(progress, [0, LAST_STEP_POSITION], [0, 1]);
+  return (
+    <div className={`relative ${className}`}>
+      {/* With four columns and a 24px gap the last node's centre sits 25% minus 34px
+          (24px gap × 3/4 + 16px half node) from the right. */}
+      <div aria-hidden="true" className="absolute left-4 right-[calc(25%-34px)] top-[15px] hidden h-0.5 bg-white/10 lg:block">
+        <motion.div style={{ scaleX: lineScale }} className="h-full w-full origin-left bg-saffron" />
+      </div>
+      <Stagger as="ol" stagger={STEP_STAGGER_SECONDS} className="relative grid grid-cols-1 gap-4 lg:grid-cols-4 lg:gap-6">
+        {steps.map((step, index) => (
+          <ProcessStep key={step.title} step={step} index={index} progress={progress} />
+        ))}
+      </Stagger>
+    </div>
+  );
+}
+
+function StepCaption({ step, index, progress }) {
+  const start = stepPosition(index);
+  const end = stepPosition(index + 1);
+  const isFirst = index === 0;
+  const isLast = index === steps.length - 1;
+  // The first caption is showing from the start and the last one stays once it arrives.
+  const input = [start - CAPTION_FADE, start, end - CAPTION_FADE, end];
+  const output = [isFirst ? 1 : 0, 1, 1, isLast ? 1 : 0];
+  const opacity = useTransform(progress, input, output);
+  return (
+    <motion.article style={{ opacity }} className="col-start-1 row-start-1 rounded-3xl border border-saffron/50 bg-surface-mid p-5">
+      <p className="font-mono text-xs text-saffron-core">
+        {stepNumber(index)} / {stepNumber(steps.length - 1)}
+      </p>
+      <h3 className="mt-2 font-display text-xl font-semibold text-white text-balance">{step.title}</h3>
+      <p className="mt-2 text-sm text-white/65 text-pretty">{step.description}</p>
+    </motion.article>
+  );
+}
+
+/** Small screens can't fit four cards in a pinned frame, so one caption follows the current step. */
+function StepCaptions({ progress, className = "" }) {
+  return (
+    <div className={`grid ${className}`}>
+      {steps.map((step, index) => (
+        <StepCaption key={step.title} step={step} index={index} progress={progress} />
+      ))}
+    </div>
+  );
+}
+
+export default function WorkingProcess() {
+  const trackRef = useRef(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: trackRef, offset: ["start start", "end end"] });
+  const storyProgress = useTransform(scrollYProgress, [STORY_START, STORY_END], [0, 1]);
+  // With reduced motion nothing pins and every animation reads a story that is already complete.
+  const fullyPlayed = useMotionValue(FULLY_PLAYED);
+  const progress = reduced ? fullyPlayed : storyProgress;
+
+  const trackClassName = reduced ? "relative py-6 md:py-8" : `relative ${PINNED_TRACK_HEIGHT}`;
+  // pt-20 keeps the pinned content clear of the fixed navbar.
+  const frameClassName = reduced ? "" : "sticky top-0 flex h-svh flex-col justify-center pt-20 pb-6";
+
+  return (
+    <section id="process" ref={trackRef} className={trackClassName}>
+      <div className={frameClassName}>
+        <div className="relative z-10 max-w-container mx-auto w-full px-8 lg:px-16">
+          <SectionHeader label="Consulting Process" className="!mb-6 md:!mb-8">
+            How a forward deployed engineer turns one manual workflow into an automated one.
+          </SectionHeader>
+
+          <div className="mb-6 rounded-3xl border border-white/10 bg-surface-mid p-3 sm:p-6">
+            <FdeScene progress={progress} reduced={reduced} className={reduced ? "" : PINNED_SCENE_MAX_HEIGHT} />
+            <div className="mt-3 sm:mt-4">
+              <OutcomeMeter progress={progress} />
+            </div>
+          </div>
+
+          {reduced ? (
+            <StepCards progress={progress} />
+          ) : (
+            <>
+              <StepCards progress={progress} className="hidden lg:block" />
+              <StepCaptions progress={progress} className="lg:hidden" />
+            </>
+          )}
         </div>
       </div>
     </section>

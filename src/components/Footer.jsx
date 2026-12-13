@@ -4,7 +4,7 @@ import EmailContact from './EmailContact';
 
 export default function Footer() {
   return (
-    <footer id="footer" className="bg-void pt-20 pb-10 overflow-hidden">
+    <footer id="footer" className="bg-void pt-10 pb-10 overflow-hidden">
       <div className="max-w-container mx-auto px-8 lg:px-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1fr_1.4fr_1fr] gap-12 mb-16">
           <div>
@@ -31,13 +31,17 @@ export default function Footer() {
             <a className="inline-flex min-h-11 items-center text-saffron-core" href="https://www.linkedin.com/company/kartar-ai/" target="_blank" rel="noopener noreferrer">Kartar on LinkedIn ↗</a>
           </div>
         </div>
-        <a href="#hero" aria-label="Kartar AI Labs — back to top" className="footer-wordmark flex items-baseline border-t border-white/10 pt-10 pb-8 font-display font-extrabold leading-none text-white whitespace-nowrap">
-          <span>kartar<span className="autonomous-gradient">AI</span>Labs</span>
-          {/* Points forward, as the quote says, running out to the screen's edge. */}
-          <svg className="footer-wordmark-arrow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <polygon points="0,0 100,50 0,100" fill="currentColor" />
-          </svg>
-        </a>
+        <hr className="border-white/10" />
+      </div>
+      {/* Full bleed: the wordmark starts at the screen's left edge and the arrow,
+          pointing forward as the quote says, ends at the right edge. */}
+      <a href="#hero" aria-label="Kartar AI Labs — back to top" className="footer-wordmark flex items-baseline pt-10 pb-8 font-display font-extrabold leading-none text-white whitespace-nowrap">
+        <span className="footer-wordmark-text">kartar<span className="autonomous-gradient">AI</span>Labs</span>
+        <svg className="footer-wordmark-arrow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <polygon points="0,0 100,50 0,100" fill="currentColor" />
+        </svg>
+      </a>
+      <div className="max-w-container mx-auto px-8 lg:px-16">
         <p className="border-t border-white/10 pt-7 text-[13px] text-white/60">© {new Date().getFullYear()} Kartar AI Labs.</p>
       </div>
     </footer>

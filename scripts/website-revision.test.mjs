@@ -130,10 +130,14 @@ test('hero trust bar names outcome agents and adds research to what we build',()
   assert.match(hero,/label: "What we build", value: "Research \+ Services \+ Products"/);
 });
 
-test('footer wordmark reads kartarAILabs with a forward arrow to the screen edge',()=>{
+test('footer wordmark runs full bleed from the left edge to an arrow at the right edge',()=>{
   const footer=read('src/components/Footer.jsx');
   assert.match(footer,/kartar<span className="autonomous-gradient">AI<\/span>Labs<\/span>/);
   assert.match(footer,/<svg className="footer-wordmark-arrow"[\s\S]*points="0,0 100,50 0,100"/);
+  // The wordmark sits outside the padded max-width container, so nothing insets it.
+  assert.match(footer,/<\/div>\s*\{\/\*[\s\S]*?\*\/\}\s*<a href="#hero"[^>]*className="footer-wordmark /);
   const css=read('src/index.css');
-  assert.match(css,/\.footer-wordmark-arrow \{[^}]*height: 1cap;[^}]*margin-right: calc\(\(100% - 100vw\) \/ 2\);/);
+  assert.match(css,/\.footer-wordmark-text \{[^}]*margin-left: -0\.055em;/);
+  assert.match(css,/\.footer-wordmark-arrow \{[^}]*flex: 1 1 auto;[^}]*height: 1cap;/);
+  assert.doesNotMatch(css,/\.footer-wordmark-arrow \{[^}]*margin-right/);
 });

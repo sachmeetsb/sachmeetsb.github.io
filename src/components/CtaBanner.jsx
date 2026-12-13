@@ -3,7 +3,7 @@ import { HiShieldCheck, HiLightBulb, HiLockOpen } from "react-icons/hi";
 
 export default function CtaBanner() {
   return (
-    <section className="py-8 md:py-12">
+    <section className="py-4 md:py-6">
       <div className="max-w-container mx-auto px-8 lg:px-16">
         <div
           className="rounded-card p-12 md:p-16 text-center"

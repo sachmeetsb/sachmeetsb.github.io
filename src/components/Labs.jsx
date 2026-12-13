@@ -175,7 +175,7 @@ export default function Labs() {
   };
 
   return (
-    <Section id="labs" className="py-20 md:py-28">
+    <Section id="labs" className="py-10 md:py-14">
       <SectionHeader label="Labs">
         Frontier research compiled into verifiable software, silicon, and
         quantum circuits. Every claim carries its evidence grade.

@@ -129,7 +129,7 @@ export default function Portfolio() {
   const swipeHandlers = usePreviewSwipe(step);
 
   return (
-    <Section id="portfolio" className="pt-14 md:pt-20 pb-8">
+    <Section id="portfolio" className="pt-14 md:pt-20 pb-4">
       <Reveal className="mb-8 flex flex-col gap-5 md:flex-row md:items-center md:gap-10">
         <span className="inline-block self-start rounded-pill bg-saffron px-6 py-2 font-display text-[22px] font-bold text-white shadow-glow-saffron">
           Products

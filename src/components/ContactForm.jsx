@@ -10,6 +10,7 @@ import {
 } from "../lib/booking";
 import { products } from "../data/portfolio";
 import EmailContact from "./EmailContact";
+import DirectContactOptions from "./DirectContactOptions";
 
 // Start loading times a little before the form scrolls into view, so most
 // visitors never see the loading state and idle visitors never call the API.
@@ -200,7 +201,7 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" ref={sectionRef} className="py-24 md:py-32">
+    <section id="contact" ref={sectionRef} className="py-12 md:py-16">
       <div className="mx-auto max-w-container px-5 sm:px-8 lg:px-16">
         <div className="mb-14 flex flex-col gap-5 md:flex-row md:items-center md:gap-12">
           <h2 className="inline-block self-start whitespace-nowrap rounded-pill bg-saffron px-6 py-2 font-display text-[22px] font-bold text-white">Book a Call</h2>
@@ -226,47 +227,50 @@ export default function Contact() {
             <p className="text-[15px] text-white/60">Prefer email? <EmailContact className="text-saffron-core font-semibold break-words" /></p>
           </aside>
 
-          {booking ? (
-            <BookedConfirmation booking={booking} timeZone={timeZone} confirmationRef={confirmationRef} />
-          ) : (
-            <form onSubmit={submit} aria-label="Book a call" noValidate className="min-w-0">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                  <label htmlFor="booking-name" className="block mb-2 text-[14px] font-medium text-white/85">Name</label>
-                  <input id="booking-name" name="name" autoComplete="name" required maxLength={120} value={details.name} onChange={updateDetail("name")} className={fieldClassName} placeholder="Your name" />
+          <div className="min-w-0">
+            {booking ? (
+              <BookedConfirmation booking={booking} timeZone={timeZone} confirmationRef={confirmationRef} />
+            ) : (
+              <form onSubmit={submit} aria-label="Book a call" noValidate className="min-w-0">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div>
+                    <label htmlFor="booking-name" className="block mb-2 text-[14px] font-medium text-white/85">Name</label>
+                    <input id="booking-name" name="name" autoComplete="name" required maxLength={120} value={details.name} onChange={updateDetail("name")} className={fieldClassName} placeholder="Your name" />
+                  </div>
+                  <div>
+                    <label htmlFor="booking-email" className="block mb-2 text-[14px] font-medium text-white/85">Work email</label>
+                    <input id="booking-email" name="email" type="email" autoComplete="email" required maxLength={254} value={details.email} onChange={updateDetail("email")} className={fieldClassName} placeholder="you@company.com" />
+                  </div>
                 </div>
-                <div>
-                  <label htmlFor="booking-email" className="block mb-2 text-[14px] font-medium text-white/85">Work email</label>
-                  <input id="booking-email" name="email" type="email" autoComplete="email" required maxLength={254} value={details.email} onChange={updateDetail("email")} className={fieldClassName} placeholder="you@company.com" />
-                </div>
-              </div>
 
-              <fieldset className="mt-8 min-w-0">
-                <legend className="mb-3 text-[14px] font-medium text-white/85">Choose a time</legend>
-                <SlotPicker
-                  availability={availability}
-                  selectedDate={selectedDate}
-                  selectedSlot={selectedSlot}
-                  onSelectDate={selectDate}
-                  onSelectSlot={(slot) => { setSelectedSlot(slot); setError(""); }}
-                  onRetry={loadAvailability}
-                  timeZone={timeZone}
-                />
-              </fieldset>
+                <fieldset className="mt-8 min-w-0">
+                  <legend className="mb-3 text-[14px] font-medium text-white/85">Choose a time</legend>
+                  <SlotPicker
+                    availability={availability}
+                    selectedDate={selectedDate}
+                    selectedSlot={selectedSlot}
+                    onSelectDate={selectDate}
+                    onSelectSlot={(slot) => { setSelectedSlot(slot); setError(""); }}
+                    onRetry={loadAvailability}
+                    timeZone={timeZone}
+                  />
+                </fieldset>
 
-              {error && <p role="alert" className="mt-5 text-saffron-core">{error}</p>}
-              <button
-                type="submit"
-                disabled={submitting}
-                className="mt-8 w-full sm:w-auto rounded-pill bg-saffron px-9 py-4 font-display text-[17px] font-semibold text-white hover:bg-saffron-light disabled:opacity-60 disabled:cursor-wait"
-              >
-                {submitting ? "Booking…" : "Book my call"}
-              </button>
-              <p className="mt-4 text-[13px] text-white/55">
-                Booking is handled by Cal.com. See <a href="/privacy/" className="underline">privacy and booking information</a>.
-              </p>
-            </form>
-          )}
+                {error && <p role="alert" className="mt-5 text-saffron-core">{error}</p>}
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="mt-8 w-full sm:w-auto rounded-pill bg-saffron px-9 py-4 font-display text-[17px] font-semibold text-white hover:bg-saffron-light disabled:opacity-60 disabled:cursor-wait"
+                >
+                  {submitting ? "Booking…" : "Book my call"}
+                </button>
+                <p className="mt-4 text-[13px] text-white/55">
+                  Booking is handled by Cal.com. See <a href="/privacy/" className="underline">privacy and booking information</a>.
+                </p>
+              </form>
+            )}
+            <DirectContactOptions />
+          </div>
         </div>
       </div>
     </section>
